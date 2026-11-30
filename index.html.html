@@ -1,0 +1,3088 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة وزارة العدل (DOJ) — المنصة القضائية والرقابية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #090e1a;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 48%),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.72), rgba(9, 14, 26, 0.96));
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .doj-emblem-frame {
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.18), rgba(15, 23, 42, 0.9));
+            box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.28), 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+        }
+        .doj-pillar-card {
+            background: linear-gradient(180deg, rgba(19, 29, 52, 0.92), rgba(12, 19, 36, 0.96));
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .doj-pillar-card:hover {
+            border-color: rgba(251, 191, 36, 0.42);
+        }
+        /* واجهة الدخول السينمائية الخاصة بوزارة العدل */
+        .doj-hero-scene {
+            position: relative;
+            min-height: calc(100vh - 4rem);
+            background:
+                radial-gradient(circle at 22% 38%, rgba(217, 119, 6, 0.18), transparent 45%),
+                radial-gradient(circle at 78% 28%, rgba(14, 165, 233, 0.16), transparent 50%),
+                linear-gradient(180deg, rgba(9, 13, 22, 0.58) 0%, rgba(10, 15, 26, 0.84) 65%, rgba(9, 14, 26, 0.98) 100%),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 64px),
+                linear-gradient(135deg, #0b1220 0%, #101c31 48%, #090e1a 100%);
+        }
+        .doj-hero-columns {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to top, rgba(9, 14, 26, 0.95), rgba(15, 23, 42, 0.12)),
+                repeating-linear-gradient(to right, transparent 0 110px, rgba(251, 191, 36, 0.05) 110px 126px, transparent 126px 240px);
+        }
+        /* حافة/زر فتح الشريط الجانبي عند النقر فقط */
+        #rightHoverTrigger {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 18px;
+            height: 100vh;
+            z-index: 45;
+            cursor: pointer;
+            background: linear-gradient(to left, rgba(251, 191, 36, 0.18), transparent);
+        }
+        /* طبقة تعتيم خلف الشريط الجانبي للإغلاق عند النقر خارج الشريط */
+        #sidebarBackdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.65);
+            backdrop-filter: blur(2px);
+        }
+        #rightSidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 356px;
+            max-width: 92vw;
+            height: 100vh;
+            z-index: 55;
+            transform: translateX(100%);
+            transition: transform 0.25s ease;
+        }
+        #rightSidebar.open {
+            transform: translateX(0);
+        }
+        .dropdown-chevron {
+            transition: transform 0.2s ease;
+        }
+        .dropdown-chevron.rotated {
+            transform: rotate(-90deg);
+        }
+        html[dir="ltr"] .dropdown-chevron.rotated {
+            transform: rotate(90deg);
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.82); }
+        }
+        .live-dot {
+            animation: pulseDot 1.3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b1120] text-slate-100">
+
+    <!-- حافة تفعيل الشريط الجانبي عند النقر في الجهة اليمنى -->
+    <div id="rightHoverTrigger" role="button" tabindex="0" onclick="toggleSidebar(true)" title="اضغط هنا لفتح الشريط الجانبي"></div>
+
+    <!-- خلفية خارجية للإغلاق عند النقر خارج الشريط الجانبي -->
+    <div id="sidebarBackdrop" class="hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+                    <i class="fa-solid fa-scale-balanced text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm sm:text-base font-black text-white">البلدة الغامضة وزارة العدل — DOJ</span>
+                    </div>
+                    <div class="text-[11px] text-amber-400 font-bold">بوابة المعاينة والرقابة القضائية</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" onclick="startDiscordOAuthLogin()" id="discordHeaderLoginBtn" class="px-3.5 py-2 rounded-xl bg-[#5865F2]/20 hover:bg-[#5865F2]/35 border border-[#5865F2]/50 text-indigo-200 text-xs font-black transition flex items-center gap-2">
+                    <i class="fa-brands fa-discord text-sm text-[#7289da]"></i>
+                    <span id="discordHeaderLoginLabel">تسجيل الدخول بالدسكورد</span>
+                </button>
+                <button type="button" onclick="openDojApplicationPage()" id="dojApplyNavBtn" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-black transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-signature text-sm"></i>
+                    <span id="dojApplyNavBtnLabel">التقديم على وزارة العدل</span>
+                </button>
+                <button type="button" onclick="openLiveStreamsPage()" id="liveNavBtn" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-black transition flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 live-dot inline-block"></span>
+                    <span>Live</span>
+                </button>
+                <button type="button" onclick="toggleLanguage()" id="langSwitchBtn" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-amber-300 text-xs font-black transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-language text-sm"></i>
+                    <span id="langSwitchLabel">English</span>
+                </button>
+                <button type="button" onclick="toggleSidebar(true)" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-amber-500/25">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>إدارة الأكسس والشريط</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- الشريط الجانبي الأيمن -->
+    <aside id="rightSidebar" class="bg-[#0f172a] border-l border-slate-800 shadow-2xl flex flex-col justify-between overflow-y-auto">
+        <div class="p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-sm font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bars-staggered text-amber-400"></i>
+                        <span>الشريط الجانبي الأيمن</span>
+                    </h2>
+                    <p id="sidebarSubtitleText" class="text-[11px] text-slate-400 mt-0.5">يفتح عند النقر — القوائم المنسدلة مغلقة افتراضياً</p>
+                </div>
+                <button type="button" onclick="toggleSidebar(false)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 1. قائمة منسدلة: قائمة التنقل السريع (مطوية افتراضياً) -->
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
+                <button type="button" onclick="toggleSidebarDropdown('navDropdownMenu', 'navDropdownChevron')" class="w-full flex items-center justify-between p-3.5 bg-slate-900 hover:bg-slate-800/90 text-xs font-black text-white transition">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-compass text-amber-400"></i>
+                        <span id="dropdownNavTitle">قائمة التنقل السريع</span>
+                    </span>
+                    <i id="navDropdownChevron" class="fa-solid fa-chevron-down text-[11px] text-slate-400 dropdown-chevron"></i>
+                </button>
+
+                <div id="navDropdownMenu" class="hidden p-3 space-y-2 border-t border-slate-800/80">
+                    <button type="button" onclick="openMainSection('home')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-extrabold text-slate-100 transition">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-house text-amber-400"></i> <span class="nav-item-home-label">الصفحة الرئيسية</span></span>
+                        <i class="fa-solid fa-arrow-up-left text-[10px] text-slate-400"></i>
+                    </button>
+
+                    <button type="button" onclick="openMainSection('logs')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-xs font-black text-emerald-300 transition">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-clipboard-list text-emerald-400"></i> <span class="nav-item-logs-label">سجل اللوقات</span></span>
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+
+                    <button type="button" onclick="openMainSection('access')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-black text-amber-300 transition">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-key"></i> <span class="nav-item-access-label">الأكسس</span></span>
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. قائمة منسدلة: إضافة رتبة جديدة (مطوية افتراضياً) -->
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
+                <button type="button" onclick="toggleSidebarDropdown('addRankDropdownMenu', 'addRankDropdownChevron')" class="w-full flex items-center justify-between p-3.5 bg-slate-900 hover:bg-slate-800/90 text-xs font-black text-amber-300 transition">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-medal text-amber-400"></i>
+                        <span id="dropdownAddRankTitle">إضافة رتبة جديدة</span>
+                    </span>
+                    <i id="addRankDropdownChevron" class="fa-solid fa-chevron-down text-[11px] text-slate-400 dropdown-chevron"></i>
+                </button>
+
+                <div id="addRankDropdownMenu" class="hidden p-3.5 space-y-2.5 border-t border-slate-800/80 text-xs">
+                    <div>
+                        <label for="inputNewRankName" class="block text-[11px] font-bold text-slate-300 mb-1" id="labelNewRankName">اسم الرتبة أو المنصب الجديد</label>
+                        <input id="inputNewRankName" type="text" placeholder="مثال: قاضي استئناف / أمين عام" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div>
+                        <label for="inputNewRankBadge" class="block text-[11px] font-bold text-slate-300 mb-1" id="labelNewRankBadge">الشارة أو المستوى (اختياري)</label>
+                        <input id="inputNewRankBadge" type="text" placeholder="مثال: ⚖️ المستوى الأول" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div>
+                        <span class="block text-[11px] font-bold text-slate-300 mb-1.5" id="labelNewRankPerms">الصلاحيات الأولية للرتبة</span>
+                        <div id="newRankPermissionsChecks" class="space-y-1.5 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800"></div>
+                    </div>
+
+                    <button type="button" onclick="addNewRankFromSidebar()" id="btnAddRankSubmit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+                        إضافة الرتبة وتسجيلها في اللوقات
+                    </button>
+
+                    <div id="addRankFeedback" class="hidden p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-bold text-emerald-300"></div>
+                </div>
+            </div>
+
+            <!-- 3. قائمة منسدلة: تعديل صلاحيات الرتب (مطوية افتراضياً) -->
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
+                <button type="button" onclick="toggleSidebarDropdown('editRankPermsDropdownMenu', 'editRankPermsDropdownChevron')" class="w-full flex items-center justify-between p-3.5 bg-slate-900 hover:bg-slate-800/90 text-xs font-black text-sky-300 transition">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-user-shield text-sky-400"></i>
+                        <span id="dropdownEditRankPermsTitle">تعديل صلاحيات الرتب</span>
+                    </span>
+                    <i id="editRankPermsDropdownChevron" class="fa-solid fa-chevron-down text-[11px] text-slate-400 dropdown-chevron"></i>
+                </button>
+
+                <div id="editRankPermsDropdownMenu" class="hidden p-3.5 space-y-2.5 border-t border-slate-800/80 text-xs">
+                    <div>
+                        <label for="selectRankToEditPerms" class="block text-[11px] font-bold text-slate-300 mb-1" id="labelSelectRankToEdit">اختر الرتبة لتعديل صلاحياتها</label>
+                        <select id="selectRankToEditPerms" onchange="loadRankPermissionsIntoEditor()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+                    </div>
+
+                    <div>
+                        <span class="block text-[11px] font-bold text-slate-300 mb-1.5" id="labelEditRankPermsList">صلاحيات الرتبة المحددة</span>
+                        <div id="editRankPermissionsChecks" class="space-y-1.5 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800"></div>
+                    </div>
+
+                    <button type="button" onclick="saveRankPermissionsEdits()" id="btnSaveRankPerms" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition">
+                        حفظ تعديل صلاحيات الرتبة
+                    </button>
+
+                    <div id="editRankPermsFeedback" class="hidden p-2 rounded-xl bg-sky-500/15 border border-sky-500/30 text-[11px] font-bold text-sky-300"></div>
+                </div>
+            </div>
+
+            <!-- 4. قائمة منسدلة: إدارة الأكسس والقيادة (مطوية افتراضياً) -->
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
+                <button type="button" onclick="toggleSidebarDropdown('accessLeadershipDropdownMenu', 'accessLeadershipDropdownChevron')" class="w-full flex items-center justify-between p-3.5 bg-slate-900 hover:bg-slate-800/90 text-xs font-black text-amber-300 transition">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-key"></i>
+                        <span id="dropdownAccessLeadershipTitle">إدارة الأكسس والقيادة</span>
+                    </span>
+                    <i id="accessLeadershipDropdownChevron" class="fa-solid fa-chevron-down text-[11px] text-slate-400 dropdown-chevron"></i>
+                </button>
+
+                <div id="sidebarAccessPanel" class="hidden p-4 border-t border-slate-800/80 space-y-3">
+                    <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2">
+                        <div>
+                            <div id="sidebarDojApplyToggleTitle" class="text-[11px] font-extrabold text-white">حالة التقديم على وزارة العدل</div>
+                            <div id="sidebarDojApplyToggleHint" class="text-[10px] text-slate-400 mt-0.5">فتح أو قفل التقديم على الوزارة</div>
+                        </div>
+                        <button type="button" onclick="toggleDojApplicationAvailability()" id="sidebarDojApplyToggleBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-black transition shrink-0">
+                            مفتوح
+                        </button>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2">
+                        <div>
+                            <div id="sidebarTraineeToggleTitle" class="text-[11px] font-extrabold text-white">خيار التقديم على محامي متدرب</div>
+                            <div id="sidebarTraineeToggleHint" class="text-[10px] text-slate-400 mt-0.5">تحكم فوري في ظهوره أو إخفائه</div>
+                        </div>
+                        <button type="button" onclick="toggleTraineeOptionVisibility()" id="sidebarTraineeToggleBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-black transition shrink-0">
+                            مفعّل (ظاهر)
+                        </button>
+                    </div>
+
+                    <div id="accessLeadershipDropdownMenu" class="space-y-2">
+                        <label for="inputPresidentName" class="block text-[11px] font-bold text-slate-300">اسم الرئيس (⚖️ Head of Justice)</label>
+                        <input id="inputPresidentName" type="text" value="المستشار الأعلى" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+
+                        <label for="inputDeputyName" class="block text-[11px] font-bold text-slate-300 pt-1">اسم النائب (⚖️ Deputy Head of Justice)</label>
+                        <input id="inputDeputyName" type="text" value="نائب رئيس العدل" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+
+                        <label for="inputJudgeName" class="block text-[11px] font-bold text-slate-300 pt-1">اسم القاضي / عضو القضاء</label>
+                        <input id="inputJudgeName" type="text" value="القاضي سالم المنصور" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+
+                        <label for="selectTargetMember" class="block text-[11px] font-bold text-slate-300 pt-1">المنصب / الرتبة المستهدفة</label>
+                        <select id="selectTargetMember" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                            <option value="منصب القضاء • قاضي">منصب القضاء • قاضي</option>
+                            <option value="منصب الادعاء • مدعي عام">منصب الادعاء • مدعي عام</option>
+                            <option value="رتبة كاتب عدل • أمين سر">رتبة كاتب عدل • أمين سر</option>
+                            <option value="رتبة ⚖️ Deputy Head of Justice">رتبة ⚖️ Deputy Head of Justice</option>
+                        </select>
+
+                        <label for="selectPermissionChange" class="block text-[11px] font-bold text-slate-300 pt-1">الصلاحية الممنوحة / المعدلة</label>
+                        <select id="selectPermissionChange" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                            <option value="منح صلاحية اعتماد الجلسات والمذكرات القضائية">منح صلاحية اعتماد الجلسات والمذكرات القضائية</option>
+                            <option value="تحديث صلاحية الاطلاع على ملفات التحقيق">تحديث صلاحية الاطلاع على ملفات التحقيق</option>
+                            <option value="منح صلاحية إدارة التقديم القضائي">منح صلاحية إدارة التقديم القضائي</option>
+                            <option value="تعديل الوصول إلى سجل اللوقات">تعديل الوصول إلى سجل اللوقات</option>
+                        </select>
+                    </div>
+
+                    <button type="button" onclick="applyAccessAndLeadershipUpdate()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+                        حفظ التعديل وتسجيله في اللوقات
+                    </button>
+                </div>
+            </div>
+
+            <!-- سجل اللوقات المباشر داخل الشريط الجانبي عند الضغط على خيار سجل اللوقات -->
+            <div id="sidebarLogsDrawer" class="hidden p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <span class="text-xs font-black text-emerald-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        سجل اللوقات الفوري
+                    </span>
+                    <button type="button" onclick="toggleSidebarLogsDrawer(false)" class="text-[11px] text-slate-400 hover:text-white">إخفاء</button>
+                </div>
+                <div id="sidebarLogsList" class="space-y-2 max-h-64 overflow-y-auto text-[11px]"></div>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+            <span>الرتب العلياء: Head & Deputy</span>
+            <span class="text-amber-300 font-bold">رتبة المالك مخفية</span>
+        </div>
+    </aside>
+
+    <!-- نافذة إعلان وشروط التقديم لرتبة محامي متدرب -->
+    <div id="traineeLawyerModal" role="dialog" aria-modal="true" aria-labelledby="traineeModalTitle" onclick="if (event.target === this) closeTraineeLawyerModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="w-full max-w-2xl rounded-3xl bg-[#11192e] border border-amber-400/35 shadow-2xl p-6 sm:p-8 space-y-5 my-8">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+                <div class="space-y-1.5">
+                    <span id="traineeModalBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold">
+                        <i class="fa-solid fa-briefcase"></i>
+                        نقابة المحامين • رئاسة قسم العدل
+                    </span>
+                    <h2 id="traineeModalTitle" class="text-lg sm:text-2xl font-black text-white leading-snug">
+                        تعلن رئاسة قسم العدل، ممثلةً بنقابة المحامين عن فتح باب التقديم للانضمام إلى القسم برتبة محامي متدرب
+                    </h2>
+                </div>
+                <button type="button" onclick="closeTraineeLawyerModal()" aria-label="إغلاق النافذة" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div id="traineeModalConditionsHeading" class="text-xs sm:text-sm font-black text-amber-400 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <span>يرجى قراءة الشروط التالية قبل تعبئة النموذج:</span>
+                </div>
+
+                <ul id="traineeModalConditionsList" class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <li class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>ألا يقل عمر المتقدم عن 18 سنة</span>
+                    </li>
+                    <li class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>يُسمح بتقديم طلب واحد فقط</span>
+                    </li>
+                    <li class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>كتابة اسم الشخصية داخل السيرفر بالإنجليزية، من اسم أول واسم عائلة واقعيين، مثل: <span class="font-mono text-amber-300">Abdulrahman Al-Qahtani</span></span>
+                    </li>
+                    <li class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>تعبئة جميع البيانات بدقة والتأكد من صحتها قبل إرسال الطلب، ولا تتحمل إدارة نقابة المحامين مسؤولية الأخطاء الناتجة عن إدخال معلومات غير صحيحة</span>
+                    </li>
+                    <li class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>تقديم الطلب يُعد إقرارًا بالالتزام بمواعيد المقابلات النهائية، ولن يُقبل العذر عن عدم الحضور بعد تحديد الموعد</span>
+                    </li>
+                    <li class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>يجب أن تتطابق بيانات الشخصية داخل السيرفر مع المعلومات الواردة في الطلب</span>
+                    </li>
+                    <li class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>أن يكون سجل الشخصية خاليًا من الجرائم</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+                <a href="https://forms.gle/4Q2884Xhb4R3edLcA" target="_blank" rel="noopener noreferrer" id="traineeModalApplyLink" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition inline-flex items-center gap-2 shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span id="traineeModalApplyLinkLabel">الانتقال إلى نموذج التقديم</span>
+                </a>
+                <button type="button" onclick="closeTraineeLawyerModal()" id="traineeModalCloseBtn" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-black transition">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل الدخول / الخروج (ظاهرة للكل ولا تُفعّل فعلياً إلا لمن يملك صلاحية إمكانية تسجيل الدخول والخروج) -->
+    <div id="loginActionModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" onclick="if (event.target === this) closeLoginActionModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="w-full max-w-md rounded-3xl bg-[#11192e] border border-amber-400/35 shadow-2xl p-6 space-y-4 my-8">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-extrabold">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>إمكانية تسجيل الدخول والخروج</span>
+                    </span>
+                    <h2 id="loginModalTitle" class="text-lg font-black text-white mt-1.5">تسجيل دخول المحامي</h2>
+                </div>
+                <button type="button" onclick="closeLoginActionModal()" aria-label="إغلاق النافذة" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label for="inputLawyerLoginName" class="block text-[11px] font-bold text-slate-300 mb-1">اسم المحامي</label>
+                    <input id="inputLawyerLoginName" type="text" placeholder="مثال: المحامي عبدالله القحطاني" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div>
+                    <label for="selectAccountRankForLogin" class="block text-[11px] font-bold text-slate-300 mb-1">رتبة الحساب الحالي</label>
+                    <select id="selectAccountRankForLogin" onchange="changeActiveAccountRank(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"></select>
+                </div>
+
+                <div class="pt-1">
+                    <button type="button" onclick="startDiscordOAuthLogin()" class="w-full py-2.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs font-black transition flex items-center justify-center gap-2 shadow-lg shadow-[#5865F2]/25">
+                        <i class="fa-brands fa-discord text-base"></i>
+                        <span id="discordModalLoginLabel">تسجيل الدخول عبر Discord وحفظ الجلسة</span>
+                    </button>
+                </div>
+
+                <div id="loginPermissionNotice" class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px]"></div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                <button type="button" onclick="closeLoginActionModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-black transition">
+                    إلغاء
+                </button>
+                <button type="button" id="confirmLoginActionBtn" onclick="confirmLawyerLogin()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+                    تأكيد تسجيل الدخول
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الصفحة الرئيسية (المحتوى الأساسي في منتصف الموقع) -->
+    <main id="homePageMain" class="flex-1 space-y-2 pb-10">
+        <!-- واجهة الدخول السينمائية الخاصة بوزارة العدل -->
+        <section id="dojHeroEntry" class="doj-hero-scene flex items-center px-4 sm:px-8 lg:px-14 py-12 overflow-hidden border-b border-slate-800/80">
+            <div class="doj-hero-columns"></div>
+            <div class="relative z-10 w-full max-w-7xl mx-auto">
+                <div class="max-w-2xl space-y-4">
+                    <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide">
+                        <span id="heroDispatchBadge" class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black">DOJ</span>
+                        <span id="heroDispatchLine" class="text-slate-200/95">الجلسات والقرارات القضائية والرقابة النظامية مفعّلة</span>
+                        <span class="w-1.5 h-3.5 bg-amber-400 inline-block"></span>
+                    </div>
+
+                    <h1 id="heroMainTitle" class="text-4xl sm:text-6xl font-black leading-[1.12] tracking-tight">
+                        <span class="text-amber-400 block">Department of Justice</span>
+                        <span class="text-white block mt-1">وزارة العدل</span>
+                    </h1>
+
+                    <p id="heroSubtitle" class="text-sm sm:text-base text-slate-300/90 font-medium max-w-xl leading-relaxed">
+                        منصة عدلية شاملة لخدمة عموم المواطنين وأعضاء وزارة العدل — استعراض الحقوق والأنظمة والخدمات واللوائح القضائية.
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="scrollToLeadershipBoard()" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black transition inline-flex items-center gap-2 shadow-lg shadow-amber-500/20">
+                            <i class="fa-solid fa-circle-play"></i>
+                            <span id="heroActionBtnLabel">الصفحة الرئيسية</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- بطاقة القيادة والترحيب وحالة التقديم -->
+        <section id="leadershipBanner" class="pt-6 pb-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="p-6 sm:p-7 rounded-3xl doj-emblem-frame border border-amber-400/35 shadow-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                            القيادة العليا لوزارة العدل
+                        </span>
+                        <h1 class="text-xl sm:text-2xl font-black text-white mt-2">مرحباً بك في بوابة وزارة العدل (DOJ)</h1>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <span id="onlineLawyersCounterBadge" class="px-4 py-2 rounded-2xl bg-slate-900/90 border border-slate-700/90 text-slate-300 text-xs font-black flex items-center gap-2">
+                            <i class="fa-solid fa-user-tie text-amber-400"></i>
+                            <span id="onlineLawyersCounterLabel">لايوجد محام حاليا</span>
+                        </span>
+                        <button type="button" id="loginLogoutActionBtn" onclick="handleLoginLogoutClick()" class="px-4 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/35 text-amber-300 text-xs font-black transition flex items-center gap-2">
+                            <i id="loginLogoutActionIcon" class="fa-solid fa-right-to-bracket"></i>
+                            <span id="loginLogoutActionLabel">تسجيل دخول</span>
+                        </button>
+                        <button type="button" id="traineeLawyerBtn" onclick="openTraineeLawyerModal()" class="px-4 py-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition flex items-center gap-2 shadow-lg shadow-amber-500/20">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <span id="traineeLawyerBtnLabel">التقديم على محامي متدرب</span>
+                        </button>
+                        <button type="button" id="traineeOptionSwitchBtn" onclick="toggleTraineeOptionVisibility()" aria-pressed="true" class="px-4 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/35 text-amber-300 text-xs font-black transition flex items-center gap-2">
+                            <i id="traineeOptionSwitchIcon" class="fa-solid fa-toggle-on text-sm"></i>
+                            <span id="traineeOptionSwitchLabel">خيار التقديم: مفعّل للزوار</span>
+                        </button>
+                        <button type="button" id="recruitmentBadgeBtn" onclick="toggleRecruitmentStatus()" class="px-4 py-2 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-black transition flex items-center gap-2">
+                            <i class="fa-solid fa-door-open"></i>
+                            <span id="recruitmentStatusLabel">حالة التقديم: مفتوح الآن</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- إظهار اسم الرئيس ونائبه مباشرة فور دخول الموقع -->
+                <div class="grid sm:grid-cols-2 gap-4 mt-5">
+                    <div class="p-4 rounded-2xl doj-pillar-card flex items-center justify-between transition">
+                        <div>
+                            <div class="text-xs font-extrabold text-amber-300">⚖️ Head of Justice</div>
+                            <div class="text-xs font-bold text-slate-400 mt-0.5">رئيس العدل</div>
+                            <div id="displayPresidentName" class="text-base sm:text-lg font-black text-white mt-1">المستشار الأعلى</div>
+                        </div>
+                        <i class="fa-solid fa-gavel text-xl text-amber-400/85"></i>
+                    </div>
+
+                    <div class="p-4 rounded-2xl doj-pillar-card flex items-center justify-between transition">
+                        <div>
+                            <div class="text-xs font-extrabold text-sky-300">⚖️ Deputy Head of Justice</div>
+                            <div class="text-xs font-bold text-slate-400 mt-0.5">نائب رئيس العدل</div>
+                            <div id="displayDeputyName" class="text-base sm:text-lg font-black text-white mt-1">نائب رئيس العدل</div>
+                        </div>
+                        <i class="fa-solid fa-shield-halved text-xl text-sky-400/85"></i>
+                    </div>
+                </div>
+
+                <!-- شريط تعميم قضائي وختم توثيق رقمي -->
+                <div id="dojCircularStrip" class="mt-4 pt-3 border-t border-amber-400/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 text-slate-300">
+                        <i class="fa-solid fa-stamp text-amber-400 shrink-0"></i>
+                        <span id="dojCircularText">تعميم رقابي: يُرجى الالتزام بالإجراءات النظامية وتوثيق كافة التعديلات في السجل المرجعي المعتمد.</span>
+                    </div>
+                    <span id="dojOfficialCode" class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-400/25 text-amber-300 self-start sm:self-auto shrink-0">
+                        DOJ-GOV • JUDICIAL PORTAL
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- بطاقات الخدمات والمنظومات القضائية لإضفاء طابع واقعي -->
+        <section id="dojServicesSection" class="py-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="p-4 rounded-2xl doj-pillar-card flex items-start gap-3 transition">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-signature text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-black text-white doj-srv-title">التوثيق والمحررات</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed doj-srv-desc">اعتماد العقود والوكالات والمحررات الرسمية للمواطنين والجهات المختصة.</p>
+                    </div>
+                </div>
+
+                <div onclick="openCourtsSessionsPage()" role="button" tabindex="0" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCourtsSessionsPage(); }" class="p-4 rounded-2xl doj-pillar-card flex items-start gap-3 transition cursor-pointer">
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-landmark text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-black text-white doj-srv-title">المحاكم والجلسات</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed doj-srv-desc">تنظيم مواعيد الجلسات القضائية ومتابعة الإجراءات والمداولات النظامية.</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl doj-pillar-card flex items-start gap-3 transition">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-user-tie text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-black text-white doj-srv-title">شؤون القضاء والمحاماة</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed doj-srv-desc">تنظيم القيد والترخيص والخدمات العدلية للمواطنين والمشتغلين بالمهنة.</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl doj-pillar-card flex items-start gap-3 transition">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-scale-balanced text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-black text-white doj-srv-title">الأنظمة والخدمات العدلية</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed doj-srv-desc">استعراض الحقوق والأنظمة واللوائح القضائية المعتمدة للجميع.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- نافذة/صفحة مستقلة تعرض جميع البنود عند فتحها -->
+        <div id="clausesStandaloneModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 overflow-y-auto">
+            <div class="w-full max-w-4xl rounded-3xl bg-[#11192e] border border-amber-500/30 shadow-2xl p-6 sm:p-8 space-y-6 my-8">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <span class="text-xs font-extrabold text-amber-400">صفحة البنود النظامية الكاملة</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white mt-1">جميع البنود القانونية والقضائية</h2>
+                    </div>
+                    <button type="button" onclick="closeClausesModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-black text-amber-400 text-sm">البند الأول: سيادة القانون</div>
+                        <p class="text-slate-300 leading-relaxed">يخضع الجميع لأحكام القانون والإجراءات القضائية المعتمدة دون استثناء، وتُبنى القرارات والأحكام على الأدلة والإثباتات النظامية.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-black text-amber-400 text-sm">البند الثاني: النزاهة والحياد</div>
+                        <p class="text-slate-300 leading-relaxed">يُحظر أي تعارض مصالح أو تأثير خارجي على سير التحقيق أو الجلسات القضائية، ويُلتزم بالشفافية والموضوعية في جميع المراحل.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-black text-amber-400 text-sm">البند الثالث: الالتزام بالإجراءات</div>
+                        <p class="text-slate-300 leading-relaxed">تُوثَّق الأوامر والاستدعاءات والمذكرات رسمياً عبر القنوات المعتمدة لوزارة العدل، وتُحفظ في السجلات المرجعية للمراجعة الرقابية.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-black text-amber-400 text-sm">البند الرابع: ضمان الدفاع والعدالة</div>
+                        <p class="text-slate-300 leading-relaxed">تكفل المنظومة القضائية حق الدفاع القانوني في جميع المراحل، ولا يُدان أي شخص أو يُعاقب إلا بناءً على إثبات معتبر نظاماً.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-black text-amber-400 text-sm">البند الخامس: السرية والانضباط</div>
+                        <p class="text-slate-300 leading-relaxed">تُصان سرية المحاضر والملفات القضائية الحساسة، ويُحظر نشر أو تسريب أي معلومات قبل صدور القرار الرسمي المعتمد.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-black text-amber-400 text-sm">البند السادس: التظلم والاستئناف</div>
+                        <p class="text-slate-300 leading-relaxed">يحق للمعنيين تقديم طلبات الاعتراض أو التظلم والطعن في القرارات وفق الضوابط والمدد المحددة في اللوائح النظامية.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button type="button" onclick="closeClausesModal()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+                        العودة إلى الصفحة الرئيسية
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- القانون والحقوق في الصفحة الرئيسية (مع فتح صفحة البنود الكاملة عند الطلب) -->
+        <section id="lawAndRightsSection" class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+            <div class="p-6 rounded-3xl bg-[#11192e] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold text-amber-400">النظام الأساسي واللوائح القضائية</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-white mt-1">القانون والبنود النظامية</h2>
+                    <p class="text-xs text-slate-400 mt-1">تم نقل عرض البنود إلى صفحة مستقلة متكاملة — اضغط على الزر لفتح جميع البنود.</p>
+                </div>
+                <button type="button" onclick="openClausesModal()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>فتح صفحة البنود الكاملة</span>
+                </button>
+            </div>
+
+            <!-- حقوق المواطن والقضاة والمحامين (بدون حقوق العسكري) -->
+            <div class="grid md:grid-cols-3 gap-5">
+                <div class="p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-slate-800 space-y-3">
+                    <div class="flex items-center gap-2.5 text-amber-300 font-black text-base">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>حقوق المواطن</span>
+                    </div>
+                    <ul class="space-y-2 text-xs text-slate-300 leading-relaxed list-disc pr-4">
+                        <li>الحق في التقاضي العادل وضمان قرينة البراءة حتى ثبوت الإدانة بحكم قضائي.</li>
+                        <li>الحق في معرفة أسباب الاستدعاء أو التهمة المنسوبة والاطلاع على الإجراءات النظامية.</li>
+                        <li>الحق في توكيل محامٍ للدفاع عنه في جميع مراحل التحقيق والمحاكمة.</li>
+                        <li>الحق في تقديم التظلمات والاعتراضات ضمن المدد النظامية المقررة.</li>
+                    </ul>
+                </div>
+
+                <div class="p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-slate-800 space-y-3">
+                    <div class="flex items-center gap-2.5 text-sky-300 font-black text-base">
+                        <i class="fa-solid fa-gavel"></i>
+                        <span>حقوق القضاة</span>
+                    </div>
+                    <ul class="space-y-2 text-xs text-slate-300 leading-relaxed list-disc pr-4">
+                        <li>الاستقلال القضائي الكامل في إصدار الأحكام والقرارات دون تدخل أو ضغط.</li>
+                        <li>الحماية النظامية والوظيفية أثناء تأدية المهام القضائية والفصل في المنازعات.</li>
+                        <li>الصلاحية الكاملة في إدارة الجلسات وضبط النظام وتقدير الأدلة وفق القانون.</li>
+                        <li>وضوح الصلاحيات الإدارية والرقابية وفق التسلسل القيادي لوزارة العدل.</li>
+                    </ul>
+                </div>
+
+                <div class="p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-slate-800 space-y-3">
+                    <div class="flex items-center gap-2.5 text-indigo-300 font-black text-base">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        <span>حقوق المحامين</span>
+                    </div>
+                    <ul class="space-y-2 text-xs text-slate-300 leading-relaxed list-disc pr-4">
+                        <li>الحق في الترافع والتمثيل القانوني عن الموكلين أمام الجهات المختصة.</li>
+                        <li>الحق في الاطلاع على أوراق القضية والملفات المسموح بها نظاماً لإعداد الدفاع.</li>
+                        <li>الاحترام المتبادل داخل الجلسات وتقديم المرافعات والمذكرات بحرية نظامية.</li>
+                        <li>الحفاظ على سرية العلاقة والمعلومات المتبادلة بين المحامي وموكله.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم اللوقات المرجعية الظاهر للمعاينة -->
+        <section id="seniorLogsSection" class="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-extrabold text-amber-400">الرقابة والمرجعية للرتب العلياء</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-white mt-1">لوقات تعديل الصلاحيات والأكسس وفتح التقديم</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleHighRankPreview()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-extrabold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye"></i>
+                        <span id="previewBtnLabel">وضع معاينة الرتب العلياء: مفعّل</span>
+                    </button>
+                    <button type="button" onclick="toggleSidebar(true)" class="px-3.5 py-2 rounded-xl bg-white text-slate-950 hover:bg-slate-200 text-xs font-black transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>فتح الشريط الجانبي والأكسس</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="logsRestrictedBanner" class="hidden p-6 rounded-3xl bg-[#131d33] border border-rose-500/35 text-center space-y-2 mb-6">
+                <i class="fa-solid fa-lock text-2xl text-rose-400"></i>
+                <p class="font-extrabold text-white">وضع المعاينة متوقف — هذه اللوقات خاصة بالرتب العلياء</p>
+                <p class="text-xs text-slate-400">فعّل "وضع معاينة الرتب العلياء" بالأعلى لمشاهدة السجلات الفورية الآن.</p>
+            </div>
+
+            <div id="logsGridContainer" class="grid lg:grid-cols-2 gap-6">
+                <!-- سجل مرجعي: من عدّل • وش التعديل • على من -->
+                <div class="p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                            <i class="fa-solid fa-user-check text-amber-400"></i>
+                            <span>سجل تعديل صلاحيات الأشخاص (مرجعي)</span>
+                        </h3>
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300">من عدّل • التعديل • على من</span>
+                    </div>
+                    <div id="memberPermissionLogsContainer" class="space-y-2.5 max-h-80 overflow-y-auto text-xs"></div>
+                </div>
+
+                <!-- سجل لوقات الأكسس وفتح/إغلاق التقديم -->
+                <div class="p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-emerald-400"></i>
+                            <span>سجل لوقات الأكسس وفتح/إغلاق التقديم</span>
+                        </h3>
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">أكسس وتقديم</span>
+                    </div>
+                    <div id="accessRecruitmentLogsContainer" class="space-y-2.5 max-h-80 overflow-y-auto text-xs"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- صفحة المحاكم والجلسات (تُفتح عند النقر على خيار المحاكم والجلسات) -->
+    <section id="courtsSessionsPage" class="hidden flex-1 py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6">
+        <div class="p-6 rounded-3xl doj-emblem-frame border border-amber-400/35 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 text-xs font-black">
+                    <i class="fa-solid fa-landmark"></i>
+                    <span>المحاكم والجلسات</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-white">المحاكم والجلسات القضائية</h1>
+                <p id="currentSessionsStatusBanner" class="text-xs sm:text-sm font-bold text-slate-300"></p>
+            </div>
+            <button type="button" onclick="closeCourtsSessionsPage()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-black transition flex items-center gap-2 self-start md:self-auto">
+                <i class="fa-solid fa-arrow-right"></i>
+                <span>العودة إلى الرئيسية</span>
+            </button>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+            <!-- نموذج تحديد تاريخ ووقت المحكمة ونوع القضية واسمها -->
+            <div class="p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-slate-800 space-y-4">
+                <h2 class="text-sm sm:text-base font-black text-amber-300 flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    <span>تحديد جلسة محكمة جديدة</span>
+                </h2>
+
+                <form onsubmit="addCourtSession(event)" class="space-y-3 text-xs">
+                    <div>
+                        <label for="inputCourtCaseName" class="block text-[11px] font-bold text-slate-300 mb-1">اسم القضية</label>
+                        <input id="inputCourtCaseName" type="text" required placeholder="مثال: قضية منازعة عقارية" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div>
+                        <label for="inputCourtCaseType" class="block text-[11px] font-bold text-slate-300 mb-1">نوع القضية</label>
+                        <input id="inputCourtCaseType" type="text" required placeholder="مثال: مدنية / جنائية / تجارية" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div>
+                        <label for="inputCourtSessionDate" class="block text-[11px] font-bold text-slate-300 mb-1">تاريخ المحكمة</label>
+                        <input id="inputCourtSessionDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div>
+                        <label for="inputCourtSessionTime" class="block text-[11px] font-bold text-slate-300 mb-1">وقت المحكمة</label>
+                        <input id="inputCourtSessionTime" type="time" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+                        اعتماد وتحديد الجلسة
+                    </button>
+                </form>
+            </div>
+
+            <!-- عرض حالة الجلسات الحالية التي ستنعقد أو عدم وجود جلسات -->
+            <div class="lg:col-span-2 p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-slate-800 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-gavel text-amber-400"></i>
+                        <span>الجلسات المجدولة للانعقاد</span>
+                    </h2>
+                    <span id="courtSessionsCountBadge" class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-amber-300 text-xs font-black">0</span>
+                </div>
+
+                <div id="courtSessionsListContainer" class="space-y-3 text-xs"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- صفحة البثوث المباشرة للأشخاص (تُفتح عند النقر على زر Live) -->
+    <section id="liveStreamsPage" class="hidden flex-1 py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6">
+        <div class="p-6 rounded-3xl doj-emblem-frame border border-amber-400/35 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-black">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 live-dot inline-block"></span>
+                    <span id="livePageTag">بث مباشر للأشخاص الآن</span>
+                </div>
+                <h1 id="livePageTitle" class="text-2xl sm:text-3xl font-black text-white">غرفة البثوث المباشرة (Live)</h1>
+                <p id="livePageSubtitle" class="text-xs sm:text-sm text-slate-300">شاهد بثوث الأشخاص الجارية الآن، أو افتح بثاً جديداً وتابع التفاعل المباشر.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="toggleAddStreamForm()" id="toggleAddStreamBtn" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition flex items-center gap-2">
+                    <i class="fa-solid fa-video"></i>
+                    <span id="toggleAddStreamBtnLabel">بدء بث جديد</span>
+                </button>
+                <button type="button" onclick="closeLiveStreamsPage()" id="backFromLiveBtn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-black transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span id="backFromLiveBtnLabel">العودة إلى الرئيسية</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نموذج إضافة بث جديد -->
+        <div id="addLiveStreamBox" class="hidden p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-amber-400/30 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h2 id="addStreamFormTitle" class="text-sm sm:text-base font-black text-amber-300 flex items-center gap-2">
+                    <i class="fa-solid fa-tower-broadcast"></i>
+                    <span>إطلاق بث مباشر جديد</span>
+                </h2>
+                <button type="button" onclick="toggleAddStreamForm(false)" class="text-xs text-slate-400 hover:text-white">إغلاق</button>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                    <label for="newStreamHostInput" id="labelStreamHost" class="block text-[11px] font-bold text-slate-300 mb-1">اسم الشخص / المذيع</label>
+                    <input id="newStreamHostInput" type="text" placeholder="مثال: القاضي سالم المنصور" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label for="newStreamRoleInput" id="labelStreamRole" class="block text-[11px] font-bold text-slate-300 mb-1">الصفة أو الرتبة</label>
+                    <input id="newStreamRoleInput" type="text" placeholder="مثال: ⚖️ قاضي دائرة" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label for="newStreamTitleInput" id="labelStreamTitle" class="block text-[11px] font-bold text-slate-300 mb-1">عنوان البث المباشر</label>
+                    <input id="newStreamTitleInput" type="text" placeholder="مثال: متابعة الجلسات والإجراءات" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button type="button" onclick="createLiveStream()" id="submitNewStreamBtn" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-black transition flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-white live-dot inline-block"></span>
+                    <span id="submitNewStreamBtnLabel">نشر البث الآن</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- مشغل البث النشط المختار -->
+        <div id="activeStreamStage" class="p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-slate-800 grid lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-4">
+                <div class="relative rounded-2xl bg-slate-950 border border-slate-800 aspect-video flex flex-col justify-between p-5 overflow-hidden">
+                    <div class="flex items-center justify-between gap-2 z-10">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white text-[11px] font-black">
+                            <span class="w-2 h-2 rounded-full bg-white live-dot inline-block"></span>
+                            LIVE
+                        </span>
+                        <span id="stageViewersBadge" class="px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-amber-300 text-xs font-extrabold">
+                            <i class="fa-solid fa-eye ml-1"></i> <span id="stageViewersCount">142</span>
+                        </span>
+                    </div>
+
+                    <div class="text-center space-y-2 z-10 my-auto">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-broadcast-tower"></i>
+                        </div>
+                        <div id="stageHostName" class="text-lg sm:text-2xl font-black text-white">المستشار الأعلى</div>
+                        <div id="stageHostRole" class="text-xs font-bold text-amber-300">⚖️ Head of Justice</div>
+                        <p id="stageStreamTitle" class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto">إحاطة مباشرة حول سير العمل والرقابة القضائية في البلدة الغامضة</p>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 z-10 border-t border-slate-800/80 pt-3">
+                        <span id="stageChannelLabel">القناة: DOJ-LIVE-01</span>
+                        <span id="stageQualityLabel" class="text-emerald-400 font-bold">اتصال مباشر نشط</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الدردشة الفورية للبث -->
+            <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+                        <span id="liveChatHeading" class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-comments"></i>
+                            <span>التفاعل المباشر</span>
+                        </span>
+                        <span id="liveChatStatus" class="text-[10px] text-emerald-400 font-bold">متصل</span>
+                    </div>
+                    <div id="liveChatMessages" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+                </div>
+
+                <form onsubmit="sendLiveChatMessage(event)" class="flex items-center gap-2 pt-2 border-t border-slate-800">
+                    <input id="liveChatInput" type="text" placeholder="اكتب رسالة للبث..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                    <button type="submit" id="sendChatBtn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- قائمة بثوث الأشخاص المتاحة -->
+        <div class="space-y-3">
+            <h2 id="liveListHeading" class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                <i class="fa-solid fa-users text-amber-400"></i>
+                <span>الأشخاص المباشرون الآن</span>
+            </h2>
+                    <div id="liveStreamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+    </section>
+
+    <!-- صفحة التقديم على وزارة العدل (الشروط والأحكام ورابط التقديم) -->
+    <section id="dojApplicationPage" class="hidden flex-1 py-8 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full space-y-6">
+        <div class="p-6 sm:p-8 rounded-3xl doj-emblem-frame border border-amber-400/35 shadow-2xl space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                <div class="space-y-1.5">
+                    <span id="dojAppPageBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        <span>بوابة التوظيف والانضمام • وزارة العدل (DOJ)</span>
+                    </span>
+                    <h1 id="dojAppPageTitle" class="text-xl sm:text-2xl font-black text-white">التقديم على وزارة العدل</h1>
+                    <p id="dojAppPageSubtitle" class="text-xs sm:text-sm text-slate-300">يرجى قراءة الشروط والأحكام التالية بعناية قبل تعبئة نموذج التقديم الرسمي.</p>
+                </div>
+                <button type="button" onclick="closeDojApplicationPage()" id="backFromDojAppBtn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-black transition flex items-center gap-2 self-start sm:self-auto shrink-0">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span id="backFromDojAppBtnLabel">العودة إلى الرئيسية</span>
+                </button>
+            </div>
+
+            <!-- رسالة إغلاق التقديم عند قفل التقديم على وزارة العدل -->
+            <div id="dojAppClosedNotice" class="hidden p-8 sm:p-10 rounded-2xl bg-slate-950/90 border border-rose-500/35 text-center space-y-3">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-300 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <p id="dojAppClosedMessageText" class="text-base sm:text-xl font-black text-rose-200 leading-relaxed">
+                    لايوجد تقديمات حالياً شاكرين لك اهتمامك
+                </p>
+            </div>
+
+            <!-- محتوى التقديم عند فتح التقديم على وزارة العدل -->
+            <div id="dojAppOpenContent" class="space-y-6">
+                <!-- إعلان فتح التقديم -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-400/35 flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <p id="dojAppAnnouncementText" class="text-sm sm:text-base font-black text-amber-200 leading-relaxed">
+                        تعلن رئاسة قسم العدل، ممثلةً بنقابة المحامين عن فتح باب التقديم للانضمام إلى القسم برتبة محامي متدرب
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <div id="dojAppTermsHeading" class="text-sm sm:text-base font-black text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        <span>الشروط والأحكام:</span>
+                    </div>
+
+                    <ul id="dojAppTermsList" class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        <li class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                            <span>ألا يقل عمر المتقدم عن 18 سنة.</span>
+                        </li>
+                        <li class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                            <span>يُسمح بتقديم طلب واحد فقط.</span>
+                        </li>
+                        <li class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                            <span>كتابة اسم الشخصية داخل السيرفر بالإنجليزية، من اسم أول واسم عائلة واقعيين، مثل: <span class="font-mono text-amber-300">Abdulrahman Al-Qahtani</span>.</span>
+                        </li>
+                        <li class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                            <span>تعبئة جميع البيانات بدقة والتأكد من صحتها قبل إرسال الطلب، ولا تتحمل إدارة وزارة العدل مسؤولية الأخطاء الناتجة عن إدخال معلومات غير صحيحة.</span>
+                        </li>
+                        <li class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                            <span>تقديم الطلب يُعد إقرارًا بالالتزام بمواعيد المقابلات النهائية، ولن يُقبل العذر عن عدم الحضور بعد تحديد الموعد.</span>
+                        </li>
+                        <li class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                            <span>يجب أن تتطابق بيانات الشخصية داخل السيرفر مع المعلومات الواردة في الطلب.</span>
+                        </li>
+                        <li class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                            <span>أن يكون سجل الشخصية خاليًا من الجرائم.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
+                        <input id="dojAppAgreeCheckbox" type="checkbox" onchange="toggleDojApplyLinkState()" class="w-4 h-4 rounded border-slate-600 bg-slate-950 text-amber-500 focus:ring-amber-400">
+                        <span id="dojAppAgreeLabel">أقرّ بأنني قرأت جميع الشروط والأحكام وأوافق على الالتزام بها.</span>
+                    </label>
+
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSeE2qs6zykiTqO3EcBJTkHRPu7U5snePNwRyPRMijpG7p8WUg/viewform" target="_blank" rel="noopener noreferrer" id="dojAppFormLink" aria-disabled="true" onclick="if (this.getAttribute('aria-disabled') === 'true') { event.preventDefault(); }" class="px-6 py-3 rounded-xl bg-amber-500/40 text-slate-950/70 text-xs sm:text-sm font-black transition inline-flex items-center justify-center gap-2 opacity-60 cursor-not-allowed shrink-0">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span id="dojAppFormLinkLabel">الانتقال إلى نموذج التقديم</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-slate-800 bg-[#0a0f1d] py-5 px-4 text-center text-xs text-slate-400">
+        <div id="footerPrimaryText">بوابة وزارة العدل (DOJ) — معاينة مباشرة للنظام والرقابة والصلاحيات</div>
+        <div id="cloudSyncBadge" class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-400">
+            <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+            <span id="cloudSyncText">جارٍ التحقق من اتصال قاعدة البيانات...</span>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // إعدادات الربط بقاعدة بيانات Firebase:
+        // إذا كنت ستشغّل الملف على استضافتك الخاصة، استبدل القيم داخل MANUAL_FIREBASE_CONFIG
+        // ببيانات تطبيق الويب من لوحة تحكم Firebase (Project Settings > Your apps)
+        // =========================================================================
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyC8It60ra1_yCc_Im7FCQWoDTLowb0-gK0",
+            authDomain: "mtrp-doj.firebaseapp.com",
+            projectId: "mtrp-doj",
+            storageBucket: "mtrp-doj.firebasestorage.app",
+            messagingSenderId: "102604064779",
+            appId: "1:102604064779:web:5e4ab7feba1ef8f9ea9f0e"
+        };
+
+        // ضع رقم Client ID الخاص بتطبيقك من Discord Developer Portal هنا:
+        const DISCORD_CLIENT_ID = "1576965054866260168";
+
+        const rawEnvConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+        const parsedEnvConfig = rawEnvConfig ? JSON.parse(rawEnvConfig) : null;
+        const activeFirebaseConfig = (parsedEnvConfig && parsedEnvConfig.projectId)
+            ? parsedEnvConfig
+            : (MANUAL_FIREBASE_CONFIG.projectId ? MANUAL_FIREBASE_CONFIG : null);
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'doj-portal-default';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isApplyingRemoteUpdate = false;
+
+        // بدء تسجيل الدخول عبر Discord OAuth2
+        window.startDiscordOAuthLogin = function () {
+            if (!DISCORD_CLIENT_ID) {
+                const notice = document.getElementById('loginPermissionNotice');
+                if (notice) {
+                    notice.className = 'p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-[11px] font-bold text-amber-300';
+                    notice.textContent = 'يرجى وضع DISCORD_CLIENT_ID في إعدادات الكود بعد إنشاء التطبيق في Discord Developer Portal.';
+                }
+                openLoginActionModal();
+                return;
+            }
+            const redirectUri = encodeURIComponent(window.location.origin + window.location.pathname);
+            const scope = encodeURIComponent('identify');
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redirectUri}&response_type=token&scope=${scope}`;
+        };
+
+        // قراءة بيانات حساب الدسكورد بعد العودة من صفحة مصادقة Discord وحفظها في قاعدة البيانات
+        async function handleDiscordOAuthCallback() {
+            const hash = window.location.hash;
+            if (!hash || !hash.includes('access_token=')) return;
+
+            const params = new URLSearchParams(hash.substring(1));
+            const accessToken = params.get('access_token');
+            if (!accessToken) return;
+
+            try {
+                const res = await fetch('https://discord.com/api/users/@me', {
+                    headers: { Authorization: `Bearer ${accessToken}` }
+                });
+                if (!res.ok) return;
+                const discordProfile = await res.json();
+                const displayName = discordProfile.global_name || discordProfile.username || 'عضو دسكورد';
+
+                state.discordUser = {
+                    connected: true,
+                    username: displayName,
+                    discordId: discordProfile.id,
+                    avatar: discordProfile.avatar || '',
+                    roleLabel: 'عضو مسجل عبر Discord'
+                };
+                state.loggedInLawyer = {
+                    id: `discord-${discordProfile.id}`,
+                    name: `${displayName} (Discord)`
+                };
+                if (!state.onlineLawyers.some(l => l.id === state.loggedInLawyer.id)) {
+                    state.onlineLawyers.push(state.loggedInLawyer);
+                }
+
+                const now = getCurrentTimeLabel();
+                state.accessRecruitmentLogs.unshift({
+                    time: now,
+                    category: 'تسجيل دخول Discord',
+                    actor: `${displayName} (ID: ${discordProfile.id})`,
+                    detail: 'تم تسجيل الدخول عبر حساب Discord وحفظ الجلسة في قاعدة البيانات'
+                });
+
+                // تنظيف الرابط من التوكن بعد القراءة
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+
+                updateDiscordHeaderButton();
+                renderLoginLogoutControl();
+                renderLogs();
+                await window.saveDiscordSessionToCloud();
+                await window.syncStateToCloud();
+            } catch (err) {
+                console.error('Discord OAuth fetch error:', err);
+            }
+        }
+
+        function updateDiscordHeaderButton() {
+            const btnLabel = document.getElementById('discordHeaderLoginLabel');
+            if (!btnLabel) return;
+            const isEn = state.lang === 'en';
+            if (state.discordUser && state.discordUser.discordId && state.loggedInLawyer) {
+                btnLabel.textContent = isEn
+                    ? `Discord: ${state.discordUser.username}`
+                    : `دسكورد: ${state.discordUser.username}`;
+            } else {
+                btnLabel.textContent = isEn ? 'Login with Discord' : 'تسجيل الدخول بالدسكورد';
+            }
+        }
+
+        // حفظ سجل المستخدم المسجل بالدسكورد في مجموعة مخصصة داخل Firestore
+        window.saveDiscordSessionToCloud = async function () {
+            if (!db || !currentUser || !state.discordUser?.discordId) return;
+            try {
+                const userSessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'discord_sessions', String(state.discordUser.discordId));
+                await setDoc(userSessionRef, {
+                    discordId: String(state.discordUser.discordId),
+                    username: state.discordUser.username,
+                    avatar: state.discordUser.avatar || '',
+                    rankId: state.activeAccountRankId,
+                    lastLoginAt: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.error('Error saving Discord session:', err);
+            }
+        };
+
+        function updateCloudStatusUI(statusType, text) {
+            const dot = document.getElementById('cloudSyncDot');
+            const label = document.getElementById('cloudSyncText');
+            if (label) label.textContent = text;
+            if (dot) {
+                dot.className = statusType === 'connected'
+                    ? 'w-2 h-2 rounded-full bg-emerald-400 inline-block'
+                    : statusType === 'local'
+                        ? 'w-2 h-2 rounded-full bg-amber-400 inline-block'
+                        : 'w-2 h-2 rounded-full bg-rose-400 inline-block';
+            }
+        }
+
+        // حفظ حالة البوابة في قاعدة بيانات Firestore
+        window.syncStateToCloud = async function () {
+            if (!db || !currentUser || isApplyingRemoteUpdate) return;
+            try {
+                const portalDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'portal_state', 'main');
+                const payload = {
+                    recruitmentOpen: Boolean(state.recruitmentOpen),
+                    dojApplicationOpen: Boolean(state.dojApplicationOpen),
+                    traineeOptionEnabled: Boolean(state.traineeOptionEnabled),
+                    presidentName: (document.getElementById('inputPresidentName')?.value || 'المستشار الأعلى').trim(),
+                    deputyName: (document.getElementById('inputDeputyName')?.value || 'نائب رئيس العدل').trim(),
+                    judgeName: (document.getElementById('inputJudgeName')?.value || 'القاضي سالم المنصور').trim(),
+                    ranksJson: JSON.stringify(state.ranks || []),
+                    permissionLogsJson: JSON.stringify(state.permissionLogs || []),
+                    accessRecruitmentLogsJson: JSON.stringify(state.accessRecruitmentLogs || []),
+                    courtSessionsJson: JSON.stringify(state.courtSessions || []),
+                    liveStreamsJson: JSON.stringify(state.liveStreams || []),
+                    onlineLawyersJson: JSON.stringify(state.onlineLawyers || []),
+                    updatedAt: Date.now()
+                };
+                await setDoc(portalDocRef, payload, { merge: true });
+            } catch (err) {
+                console.error('Firestore save error:', err);
+            }
+        };
+
+        async function initFirebaseCloudSync() {
+            if (!activeFirebaseConfig) {
+                updateCloudStatusUI('local', 'وضع المعاينة المحلي — أضف مفاتيح Firebase في الكود لتفعيل المزامنة السحابية');
+                return;
+            }
+
+            try {
+                const app = initializeApp(activeFirebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // المصادقة أولاً قبل أي استعلام حسب القواعد
+                if (initialAuthToken) {
+                    const cred = await signInWithCustomToken(auth, initialAuthToken);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                updateCloudStatusUI('connected', 'متصل بقاعدة بيانات Firebase (مزامنة فورية مفعّلة)');
+
+                const portalDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'portal_state', 'main');
+                onSnapshot(portalDocRef, (snap) => {
+                    if (!snap.exists()) {
+                        window.syncStateToCloud();
+                        return;
+                    }
+                    const data = snap.data();
+                    isApplyingRemoteUpdate = true;
+                    try {
+                        if (typeof data.recruitmentOpen === 'boolean') state.recruitmentOpen = data.recruitmentOpen;
+                        if (typeof data.dojApplicationOpen === 'boolean') state.dojApplicationOpen = data.dojApplicationOpen;
+                        if (typeof data.traineeOptionEnabled === 'boolean') state.traineeOptionEnabled = data.traineeOptionEnabled;
+
+                        if (data.presidentName) {
+                            const presEl = document.getElementById('displayPresidentName');
+                            const presIn = document.getElementById('inputPresidentName');
+                            if (presEl) presEl.textContent = data.presidentName;
+                            if (presIn) presIn.value = data.presidentName;
+                        }
+                        if (data.deputyName) {
+                            const depEl = document.getElementById('displayDeputyName');
+                            const depIn = document.getElementById('inputDeputyName');
+                            if (depEl) depEl.textContent = data.deputyName;
+                            if (depIn) depIn.value = data.deputyName;
+                        }
+                        if (data.judgeName) {
+                            const judgeIn = document.getElementById('inputJudgeName');
+                            if (judgeIn) judgeIn.value = data.judgeName;
+                        }
+
+                        if (data.ranksJson) state.ranks = JSON.parse(data.ranksJson);
+                        if (data.permissionLogsJson) state.permissionLogs = JSON.parse(data.permissionLogsJson);
+                        if (data.accessRecruitmentLogsJson) state.accessRecruitmentLogs = JSON.parse(data.accessRecruitmentLogsJson);
+                        if (data.courtSessionsJson) state.courtSessions = JSON.parse(data.courtSessionsJson);
+                        if (data.liveStreamsJson) state.liveStreams = JSON.parse(data.liveStreamsJson);
+                        if (data.onlineLawyersJson) state.onlineLawyers = JSON.parse(data.onlineLawyersJson);
+
+                        syncRanksSelectors();
+                        updateDiscordHeaderButton();
+                        renderDojApplicationAvailability();
+                        renderTraineeOptionVisibility();
+                        renderLoginLogoutControl();
+                        renderCourtsSessionsPage();
+                        renderLogs();
+                        renderLiveStreamsPage();
+                        applyLanguageUI();
+                    } finally {
+                        isApplyingRemoteUpdate = false;
+                    }
+                }, (error) => {
+                    console.error('Firestore listener error:', error);
+                    updateCloudStatusUI('error', 'تعذر الاتصال بقاعدة البيانات — تأكد من قواعد الأمان (Rules)');
+                });
+
+                await handleDiscordOAuthCallback();
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                updateCloudStatusUI('error', 'خطأ في تهيئة Firebase — راجع إعدادات المشروع');
+            }
+        }
+
+        window.addEventListener('load', () => {
+            initFirebaseCloudSync();
+        });
+    </script>
+
+    <script>
+        const TRAINEE_OPTION_STORAGE_KEY = 'doj_trainee_lawyer_option_enabled_v1';
+        const DOJ_APPLY_OPEN_STORAGE_KEY = 'doj_application_open_v1';
+        const LOGIN_LOGOUT_PERMISSION_NAME = 'إمكانية تسجيل الدخول والخروج';
+
+        function loadSavedTraineeOptionState() {
+            try {
+                const saved = localStorage.getItem(TRAINEE_OPTION_STORAGE_KEY);
+                return saved === null ? true : saved === 'true';
+            } catch (_) {
+                return true;
+            }
+        }
+
+        function persistTraineeOptionState(enabled) {
+            try {
+                localStorage.setItem(TRAINEE_OPTION_STORAGE_KEY, String(Boolean(enabled)));
+            } catch (_) {}
+        }
+
+        function loadSavedDojApplicationOpenState() {
+            try {
+                const saved = localStorage.getItem(DOJ_APPLY_OPEN_STORAGE_KEY);
+                return saved === null ? true : saved === 'true';
+            } catch (_) {
+                return true;
+            }
+        }
+
+        function persistDojApplicationOpenState(isOpen) {
+            try {
+                localStorage.setItem(DOJ_APPLY_OPEN_STORAGE_KEY, String(Boolean(isOpen)));
+            } catch (_) {}
+        }
+
+        // الصلاحيات المتاحة للرتب في النظام
+        const AVAILABLE_PERMISSIONS = [
+            'اعتماد الجلسات والمذكرات القضائية',
+            'الاطلاع على ملفات التحقيق والملفات المرجعية',
+            'إدارة التقديم القضائي والطلبات',
+            'الوصول إلى سجل اللوقات الرقابية',
+            'إدارة صلاحيات الرتب والأكسس',
+            LOGIN_LOGOUT_PERMISSION_NAME
+        ];
+
+        // حالة العرض والمعاينة الفورية
+        const state = {
+            lang: 'ar',
+            activePage: 'home',
+            highRankPreview: true,
+            recruitmentOpen: true,
+            dojApplicationOpen: loadSavedDojApplicationOpenState(),
+            traineeOptionEnabled: loadSavedTraineeOptionState(),
+            activeAccountRankId: 'rank-head',
+            loggedInLawyer: null,
+            onlineLawyers: [],
+            courtSessions: [],
+            editorName: 'المستشار الأعلى • ⚖️ Head of Justice',
+            discordUser: {
+                connected: true,
+                username: 'المستشار الأعلى',
+                discordId: '849201948571029504',
+                roleLabel: '⚖️ Head of Justice'
+            },
+            selectedStreamId: 'stream-1',
+            liveStreams: [
+                {
+                    id: 'stream-1',
+                    host: 'المستشار الأعلى',
+                    role: '⚖️ Head of Justice',
+                    title: 'إحاطة مباشرة حول سير العمل والرقابة القضائية في البلدة الغامضة',
+                    channel: 'DOJ-LIVE-01',
+                    viewers: 142,
+                    messages: [
+                        { author: 'القاضي سالم المنصور', text: 'متابعين معكم البث المباشر من قاعة الجلسات.' },
+                        { author: 'نائب رئيس العدل', text: 'تم اعتماد التحديثات الجديدة في اللوقات المرجعية.' }
+                    ]
+                },
+                {
+                    id: 'stream-2',
+                    host: 'نائب رئيس العدل',
+                    role: '⚖️ Deputy Head of Justice',
+                    title: 'مراجعة ملفات التقديم والاعتمادات العدلية للأعضاء',
+                    channel: 'DOJ-LIVE-02',
+                    viewers: 87,
+                    messages: [
+                        { author: 'أمين سر العدل', text: 'سجل الطلبات جاهز للمراجعة الفورية.' }
+                    ]
+                },
+                {
+                    id: 'stream-3',
+                    host: 'القاضي سالم المنصور',
+                    role: 'منصب القضاء • قاضي',
+                    title: 'شرح إجراءات المرافعة وحقوق المتقاضين والمحامين',
+                    channel: 'DOJ-LIVE-03',
+                    viewers: 64,
+                    messages: [
+                        { author: 'محامي متدرب', text: 'يعطيكم العافية على توضيح الضوابط النظامية.' }
+                    ]
+                }
+            ],
+            ranks: [
+                {
+                    id: 'rank-head',
+                    name: '⚖️ Head of Justice',
+                    badge: 'القيادة العليا',
+                    permissions: [...AVAILABLE_PERMISSIONS]
+                },
+                {
+                    id: 'rank-deputy',
+                    name: '⚖️ Deputy Head of Justice',
+                    badge: 'نائب القيادة',
+                    permissions: [
+                        'اعتماد الجلسات والمذكرات القضائية',
+                        'الاطلاع على ملفات التحقيق والملفات المرجعية',
+                        'إدارة التقديم القضائي والطلبات',
+                        'الوصول إلى سجل اللوقات الرقابية',
+                        LOGIN_LOGOUT_PERMISSION_NAME
+                    ]
+                },
+                {
+                    id: 'rank-judge',
+                    name: 'منصب القضاء • قاضي',
+                    badge: 'قضاء',
+                    permissions: [
+                        'اعتماد الجلسات والمذكرات القضائية',
+                        'الاطلاع على ملفات التحقيق والملفات المرجعية'
+                    ]
+                },
+                {
+                    id: 'rank-prosecutor',
+                    name: 'منصب الادعاء • مدعي عام',
+                    badge: 'ادعاء عام',
+                    permissions: [
+                        'الاطلاع على ملفات التحقيق والملفات المرجعية'
+                    ]
+                },
+                {
+                    id: 'rank-clerk',
+                    name: 'رتبة كاتب عدل • أمين سر',
+                    badge: 'توثيق',
+                    permissions: [
+                        'إدارة التقديم القضائي والطلبات'
+                    ]
+                }
+            ],
+            permissionLogs: [
+                {
+                    time: '10:15 ص',
+                    editor: 'المستشار الأعلى • ⚖️ Head of Justice',
+                    target: 'القاضي سالم المنصور • قاضي',
+                    change: 'منح صلاحية اعتماد الجلسات والمذكرات القضائية'
+                },
+                {
+                    time: '09:42 ص',
+                    editor: 'نائب رئيس العدل • ⚖️ Deputy Head of Justice',
+                    target: 'المدعي العام فهد العتيبي • مدعي عام',
+                    change: 'تحديث صلاحية الاطلاع على ملفات التحقيق'
+                }
+            ],
+            accessRecruitmentLogs: [
+                {
+                    time: '10:20 ص',
+                    category: 'حالة التقديم',
+                    actor: 'المستشار الأعلى • ⚖️ Head of Justice',
+                    detail: 'تم فتح باب التقديم القضائي في المنصة'
+                },
+                {
+                    time: '09:55 ص',
+                    category: 'إدارة الأكسس',
+                    actor: 'نائب رئيس العدل • ⚖️ Deputy Head of Justice',
+                    detail: 'مراجعة صلاحيات الرتب والوصول إلى اللوقات'
+                }
+            ]
+        };
+
+        const sidebarEl = document.getElementById('rightSidebar');
+        const backdropEl = document.getElementById('sidebarBackdrop');
+
+        function renderDojApplicationAvailability() {
+            const isOpen = Boolean(state.dojApplicationOpen);
+            const isEn = state.lang === 'en';
+            const closedNoticeEl = document.getElementById('dojAppClosedNotice');
+            const openContentEl = document.getElementById('dojAppOpenContent');
+            const sidebarToggleBtn = document.getElementById('sidebarDojApplyToggleBtn');
+
+            if (closedNoticeEl) {
+                closedNoticeEl.classList.toggle('hidden', isOpen);
+            }
+            if (openContentEl) {
+                openContentEl.classList.toggle('hidden', !isOpen);
+            }
+            if (sidebarToggleBtn) {
+                sidebarToggleBtn.className = isOpen
+                    ? 'px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-black transition shrink-0'
+                    : 'px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-[11px] font-black transition shrink-0';
+                sidebarToggleBtn.textContent = isEn
+                    ? (isOpen ? 'Open' : 'Closed')
+                    : (isOpen ? 'مفتوح' : 'مقفل');
+            }
+        }
+
+        function toggleDojApplicationAvailability() {
+            state.dojApplicationOpen = !state.dojApplicationOpen;
+            persistDojApplicationOpenState(state.dojApplicationOpen);
+
+            const now = getCurrentTimeLabel();
+            state.accessRecruitmentLogs.unshift({
+                time: now,
+                category: 'التقديم على وزارة العدل',
+                actor: getActiveActorLabel(),
+                detail: state.dojApplicationOpen
+                    ? 'تم فتح التقديم على وزارة العدل'
+                    : 'تم قفل التقديم على وزارة العدل'
+            });
+
+            renderDojApplicationAvailability();
+            renderLogs();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+
+            const sidebarDrawer = document.getElementById('sidebarLogsDrawer');
+            if (sidebarDrawer && !sidebarDrawer.classList.contains('hidden')) {
+                toggleSidebarLogsDrawer(true);
+            }
+        }
+
+        function openDojApplicationPage() {
+            state.activePage = 'application';
+            toggleSidebar(false);
+
+            const homeMain = document.getElementById('homePageMain');
+            const liveSection = document.getElementById('liveStreamsPage');
+            const courtsSection = document.getElementById('courtsSessionsPage');
+            const appSection = document.getElementById('dojApplicationPage');
+
+            if (homeMain) homeMain.classList.add('hidden');
+            if (liveSection) liveSection.classList.add('hidden');
+            if (courtsSection) courtsSection.classList.add('hidden');
+            if (appSection) appSection.classList.remove('hidden');
+
+            renderDojApplicationAvailability();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeDojApplicationPage() {
+            state.activePage = 'home';
+            const appSection = document.getElementById('dojApplicationPage');
+            const homeMain = document.getElementById('homePageMain');
+
+            if (appSection) appSection.classList.add('hidden');
+            if (homeMain) homeMain.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleDojApplyLinkState() {
+            const checkbox = document.getElementById('dojAppAgreeCheckbox');
+            const linkEl = document.getElementById('dojAppFormLink');
+            if (!checkbox || !linkEl) return;
+
+            const agreed = Boolean(checkbox.checked);
+            linkEl.setAttribute('aria-disabled', String(!agreed));
+            if (agreed) {
+                linkEl.className = 'px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black transition inline-flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 cursor-pointer shrink-0';
+            } else {
+                linkEl.className = 'px-6 py-3 rounded-xl bg-amber-500/40 text-slate-950/70 text-xs sm:text-sm font-black transition inline-flex items-center justify-center gap-2 opacity-60 cursor-not-allowed shrink-0';
+            }
+        }
+
+        function openCourtsSessionsPage() {
+            state.activePage = 'courts';
+            toggleSidebar(false);
+
+            const homeMain = document.getElementById('homePageMain');
+            const liveSection = document.getElementById('liveStreamsPage');
+            const courtsSection = document.getElementById('courtsSessionsPage');
+            const appSection = document.getElementById('dojApplicationPage');
+
+            if (homeMain) homeMain.classList.add('hidden');
+            if (liveSection) liveSection.classList.add('hidden');
+            if (appSection) appSection.classList.add('hidden');
+            if (courtsSection) courtsSection.classList.remove('hidden');
+
+            renderCourtsSessionsPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeCourtsSessionsPage() {
+            state.activePage = 'home';
+            const courtsSection = document.getElementById('courtsSessionsPage');
+            const homeMain = document.getElementById('homePageMain');
+
+            if (courtsSection) courtsSection.classList.add('hidden');
+            if (homeMain) homeMain.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderCourtsSessionsPage() {
+            const bannerEl = document.getElementById('currentSessionsStatusBanner');
+            const countEl = document.getElementById('courtSessionsCountBadge');
+            const listEl = document.getElementById('courtSessionsListContainer');
+            const sessions = Array.isArray(state.courtSessions) ? state.courtSessions : [];
+
+            if (countEl) {
+                countEl.textContent = String(sessions.length);
+            }
+
+            if (bannerEl) {
+                if (sessions.length > 0) {
+                    bannerEl.className = 'text-xs sm:text-sm font-black text-emerald-300';
+                    bannerEl.textContent = `توجد جلسات محاكم حالية ستنعقد (${sessions.length})`;
+                } else {
+                    bannerEl.className = 'text-xs sm:text-sm font-black text-amber-300';
+                    bannerEl.textContent = 'لا توجد جلسات محاكم حالية ستنعقد';
+                }
+            }
+
+            if (listEl) {
+                if (!sessions.length) {
+                    listEl.innerHTML = `
+                        <div class="p-6 rounded-2xl bg-slate-950/80 border border-slate-800 text-center text-slate-400">
+                            لا توجد جلسات محاكم حالية ستنعقد. يمكنك تحديد جلسة جديدة من النموذج الجانبي.
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = sessions.map(s => `
+                    <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="text-sm font-black text-white">${s.caseName}</div>
+                            <div class="text-xs font-bold text-amber-300">نوع القضية: ${s.caseType}</div>
+                            <div class="text-[11px] text-slate-400 font-mono">التاريخ: ${s.date} • الوقت: ${s.time}</div>
+                        </div>
+                        <button type="button" onclick="removeCourtSession('${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-black transition self-start sm:self-center">
+                            حذف الجلسة
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function addCourtSession(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('inputCourtCaseName');
+            const typeInput = document.getElementById('inputCourtCaseType');
+            const dateInput = document.getElementById('inputCourtSessionDate');
+            const timeInput = document.getElementById('inputCourtSessionTime');
+
+            const caseName = (nameInput?.value || '').trim();
+            const caseType = (typeInput?.value || '').trim();
+            const date = (dateInput?.value || '').trim();
+            const time = (timeInput?.value || '').trim();
+
+            if (!caseName || !caseType || !date || !time) return;
+
+            state.courtSessions.unshift({
+                id: `session-${Date.now()}`,
+                caseName,
+                caseType,
+                date,
+                time
+            });
+
+            if (nameInput) nameInput.value = '';
+            if (typeInput) typeInput.value = '';
+            if (dateInput) dateInput.value = '';
+            if (timeInput) timeInput.value = '';
+
+            renderCourtsSessionsPage();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+        }
+
+        function removeCourtSession(sessionId) {
+            state.courtSessions = state.courtSessions.filter(s => s.id !== sessionId);
+            renderCourtsSessionsPage();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+        }
+
+        function removeCourtSession(sessionId) {
+            state.courtSessions = state.courtSessions.filter(s => s.id !== sessionId);
+            renderCourtsSessionsPage();
+        }
+
+        function hasLoginLogoutPermission() {
+            const rank = state.ranks.find(r => r.id === state.activeAccountRankId) || state.ranks[0];
+            return Boolean(rank && Array.isArray(rank.permissions) && rank.permissions.includes(LOGIN_LOGOUT_PERMISSION_NAME));
+        }
+
+        function renderOnlineLawyersCounter() {
+            const isEn = state.lang === 'en';
+            const badgeEl = document.getElementById('onlineLawyersCounterBadge');
+            const labelEl = document.getElementById('onlineLawyersCounterLabel');
+            const count = state.onlineLawyers.length;
+
+            if (count <= 0) {
+                if (badgeEl) {
+                    badgeEl.className = 'px-4 py-2 rounded-2xl bg-slate-900/90 border border-slate-700/90 text-slate-300 text-xs font-black flex items-center gap-2';
+                }
+                if (labelEl) {
+                    labelEl.textContent = isEn ? 'No lawyer online currently' : 'لايوجد محام حالياً';
+                }
+            } else {
+                if (badgeEl) {
+                    badgeEl.className = 'px-4 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-black flex items-center gap-2';
+                }
+                if (labelEl) {
+                    labelEl.textContent = isEn
+                        ? `Connected lawyers: ${count}`
+                        : `المحامين المتصلين: ${count}`;
+                }
+            }
+        }
+
+        function renderLoginLogoutControl() {
+            const isEn = state.lang === 'en';
+            const btnEl = document.getElementById('loginLogoutActionBtn');
+            const iconEl = document.getElementById('loginLogoutActionIcon');
+            const labelEl = document.getElementById('loginLogoutActionLabel');
+            const allowed = hasLoginLogoutPermission();
+            const isLoggedIn = Boolean(state.loggedInLawyer);
+
+            if (btnEl) {
+                btnEl.setAttribute('aria-disabled', String(!allowed));
+                btnEl.className = allowed
+                    ? 'px-4 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/35 text-amber-300 text-xs font-black transition flex items-center gap-2 cursor-pointer'
+                    : 'px-4 py-2 rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-500 text-xs font-black transition flex items-center gap-2 opacity-75 cursor-not-allowed';
+                btnEl.title = allowed
+                    ? (isLoggedIn ? (isEn ? 'Logout' : 'تسجيل خروج') : (isEn ? 'Login' : 'تسجيل دخول'))
+                    : (isEn ? `Requires permission: ${LOGIN_LOGOUT_PERMISSION_NAME}` : `يتطلب صلاحية: ${LOGIN_LOGOUT_PERMISSION_NAME}`);
+            }
+
+            if (iconEl) {
+                iconEl.className = isLoggedIn ? 'fa-solid fa-right-from-bracket' : 'fa-solid fa-right-to-bracket';
+            }
+
+            if (labelEl) {
+                if (isLoggedIn) {
+                    labelEl.textContent = isEn ? `Logout (${state.loggedInLawyer.name})` : `تسجيل خروج (${state.loggedInLawyer.name})`;
+                } else {
+                    labelEl.textContent = isEn ? 'Login' : 'تسجيل دخول';
+                }
+            }
+
+            renderOnlineLawyersCounter();
+        }
+
+        function syncLoginRankSelect() {
+            const selectEl = document.getElementById('selectAccountRankForLogin');
+            const noticeEl = document.getElementById('loginPermissionNotice');
+            if (!selectEl) return;
+
+            if (!state.ranks.some(r => r.id === state.activeAccountRankId) && state.ranks[0]) {
+                state.activeAccountRankId = state.ranks[0].id;
+            }
+
+            selectEl.innerHTML = state.ranks.map(r => `
+                <option value="${r.id}">${r.name}${r.badge ? ` (${r.badge})` : ''}</option>
+            `).join('');
+            selectEl.value = state.activeAccountRankId;
+
+            if (noticeEl) {
+                const allowed = hasLoginLogoutPermission();
+                noticeEl.className = allowed
+                    ? 'p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-bold text-emerald-300'
+                    : 'p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-[11px] font-bold text-rose-300';
+                noticeEl.textContent = allowed
+                    ? `هذه الرتبة تملك صلاحية "${LOGIN_LOGOUT_PERMISSION_NAME}".`
+                    : `هذه الرتبة لا تملك صلاحية "${LOGIN_LOGOUT_PERMISSION_NAME}" ولا يمكنها استخدام تسجيل الدخول أو الخروج.`;
+            }
+        }
+
+        function changeActiveAccountRank(rankId) {
+            state.activeAccountRankId = rankId;
+            syncLoginRankSelect();
+            renderLoginLogoutControl();
+        }
+
+        function openLoginActionModal() {
+            const modal = document.getElementById('loginActionModal');
+            if (!modal) return;
+            syncLoginRankSelect();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLoginActionModal() {
+            const modal = document.getElementById('loginActionModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleLoginLogoutClick() {
+            if (!hasLoginLogoutPermission()) {
+                return;
+            }
+
+            if (state.loggedInLawyer) {
+                const currentLawyer = state.loggedInLawyer;
+                state.onlineLawyers = state.onlineLawyers.filter(l => l.id !== currentLawyer.id);
+                state.loggedInLawyer = null;
+
+                const now = getCurrentTimeLabel();
+                state.accessRecruitmentLogs.unshift({
+                    time: now,
+                    category: LOGIN_LOGOUT_PERMISSION_NAME,
+                    actor: getActiveActorLabel(),
+                    detail: `تم تسجيل خروج المحامي: ${currentLawyer.name}`
+                });
+
+                renderLoginLogoutControl();
+                renderLogs();
+                return;
+            }
+
+            openLoginActionModal();
+        }
+
+        function confirmLawyerLogin() {
+            if (!hasLoginLogoutPermission()) {
+                syncLoginRankSelect();
+                return;
+            }
+
+            const inputEl = document.getElementById('inputLawyerLoginName');
+            const rawName = (inputEl?.value || '').trim();
+            const lawyerName = rawName || 'محامي';
+
+            const entry = {
+                id: `lawyer-${Date.now()}`,
+                name: lawyerName
+            };
+
+            state.loggedInLawyer = entry;
+            state.onlineLawyers.push(entry);
+
+            const now = getCurrentTimeLabel();
+            state.accessRecruitmentLogs.unshift({
+                time: now,
+                category: LOGIN_LOGOUT_PERMISSION_NAME,
+                actor: getActiveActorLabel(),
+                detail: `تم تسجيل دخول المحامي: ${lawyerName}`
+            });
+
+            if (inputEl) inputEl.value = '';
+            closeLoginActionModal();
+            renderLoginLogoutControl();
+            renderLogs();
+        }
+
+        function openLiveStreamsPage(streamId) {
+            if (streamId && state.liveStreams.some(s => s.id === streamId)) {
+                state.selectedStreamId = streamId;
+            }
+            state.activePage = 'live';
+            toggleSidebar(false);
+
+            const homeMain = document.getElementById('homePageMain');
+            const liveSection = document.getElementById('liveStreamsPage');
+            const courtsSection = document.getElementById('courtsSessionsPage');
+            const appSection = document.getElementById('dojApplicationPage');
+            if (homeMain) homeMain.classList.add('hidden');
+            if (courtsSection) courtsSection.classList.add('hidden');
+            if (appSection) appSection.classList.add('hidden');
+            if (liveSection) liveSection.classList.remove('hidden');
+
+            renderLiveStreamsPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeLiveStreamsPage() {
+            state.activePage = 'home';
+            const homeMain = document.getElementById('homePageMain');
+            const liveSection = document.getElementById('liveStreamsPage');
+            if (liveSection) liveSection.classList.add('hidden');
+            if (homeMain) homeMain.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleAddStreamForm(forceOpen) {
+            const box = document.getElementById('addLiveStreamBox');
+            if (!box) return;
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains('hidden');
+            box.classList.toggle('hidden', !shouldOpen);
+        }
+
+        function selectLiveStream(streamId) {
+            state.selectedStreamId = streamId;
+            renderLiveStreamsPage();
+        }
+
+        function createLiveStream() {
+            const hostInput = document.getElementById('newStreamHostInput');
+            const roleInput = document.getElementById('newStreamRoleInput');
+            const titleInput = document.getElementById('newStreamTitleInput');
+
+            const host = (hostInput?.value || '').trim() || (state.lang === 'en' ? 'Guest Broadcaster' : 'مذيع مباشر');
+            const role = (roleInput?.value || '').trim() || (state.lang === 'en' ? 'DOJ Member' : 'عضو عدلي');
+            const title = (titleInput?.value || '').trim() || (state.lang === 'en' ? 'Live broadcast session' : 'بث مباشر للأشخاص الآن');
+
+            const newStream = {
+                id: `stream-${Date.now()}`,
+                host,
+                role,
+                title,
+                channel: `DOJ-LIVE-0${state.liveStreams.length + 1}`,
+                viewers: 1,
+                messages: [
+                    {
+                        author: host,
+                        text: state.lang === 'en' ? 'Welcome everyone to the live broadcast.' : 'أهلاً بالجميع في البث المباشر.'
+                    }
+                ]
+            };
+
+            state.liveStreams.unshift(newStream);
+            state.selectedStreamId = newStream.id;
+
+            if (hostInput) hostInput.value = '';
+            if (roleInput) roleInput.value = '';
+            if (titleInput) titleInput.value = '';
+            toggleAddStreamForm(false);
+            renderLiveStreamsPage();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+        }
+
+        function sendLiveChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('liveChatInput');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const stream = state.liveStreams.find(s => s.id === state.selectedStreamId) || state.liveStreams[0];
+            if (!stream) return;
+
+            stream.messages.push({
+                author: state.lang === 'en' ? 'Viewer' : 'مشاهد',
+                text
+            });
+            input.value = '';
+            renderLiveStreamsPage();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+        }
+
+        function sendLiveChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('liveChatInput');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const stream = state.liveStreams.find(s => s.id === state.selectedStreamId) || state.liveStreams[0];
+            if (!stream) return;
+
+            stream.messages.push({
+                author: state.lang === 'en' ? 'Viewer' : 'مشاهد',
+                text
+            });
+            input.value = '';
+            renderLiveStreamsPage();
+        }
+
+        function renderLiveStreamsPage() {
+            const isEn = state.lang === 'en';
+            const current = state.liveStreams.find(s => s.id === state.selectedStreamId) || state.liveStreams[0];
+            if (current) {
+                setTextBySelector('#stageViewersCount', String(current.viewers));
+                setTextBySelector('#stageHostName', current.host);
+                setTextBySelector('#stageHostRole', current.role);
+                setTextBySelector('#stageStreamTitle', current.title);
+                setTextBySelector('#stageChannelLabel', `${isEn ? 'Channel' : 'القناة'}: ${current.channel}`);
+                setTextBySelector('#stageQualityLabel', isEn ? 'Live connection active' : 'اتصال مباشر نشط');
+
+                const chatBox = document.getElementById('liveChatMessages');
+                if (chatBox) {
+                    chatBox.innerHTML = current.messages.map(m => `
+                        <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 space-y-0.5">
+                            <div class="text-[11px] font-black text-amber-300">${m.author}</div>
+                            <div class="text-xs text-slate-200">${m.text}</div>
+                        </div>
+                    `).join('');
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            }
+
+            const grid = document.getElementById('liveStreamsGrid');
+            if (grid) {
+                grid.innerHTML = state.liveStreams.map(s => {
+                    const isSelected = current && s.id === current.id;
+                    return `
+                        <div onclick="selectLiveStream('${s.id}')" role="button" tabindex="0" class="p-5 rounded-3xl ${isSelected ? 'bg-[#16223d] border-amber-400/60' : 'bg-[#11192e] border-slate-800 hover:border-amber-400/35'} border transition cursor-pointer flex flex-col justify-between gap-4">
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-black">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 live-dot inline-block"></span>
+                                        LIVE
+                                    </span>
+                                    <span class="text-xs font-extrabold text-amber-300">
+                                        <i class="fa-solid fa-eye ml-1"></i>${s.viewers}
+                                    </span>
+                                </div>
+                                <div>
+                                    <div class="text-base font-black text-white">${s.host}</div>
+                                    <div class="text-[11px] font-bold text-amber-300/90">${s.role}</div>
+                                </div>
+                                <p class="text-xs text-slate-300 leading-relaxed">${s.title}</p>
+                            </div>
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
+                                <span class="font-mono text-slate-400">${s.channel}</span>
+                                <span class="font-black ${isSelected ? 'text-amber-300' : 'text-sky-300'}">${isSelected ? (isEn ? 'Watching Now' : 'قيد المشاهدة') : (isEn ? 'Watch Live' : 'مشاهدة البث')}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // فتح أو إغلاق الشريط الجانبي عند النقر فقط (بدون الفتح أو الإغلاق التلقائي بحركة الماوس)
+        function toggleSidebar(forceOpen) {
+            if (!sidebarEl) return;
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !sidebarEl.classList.contains('open');
+            sidebarEl.classList.toggle('open', shouldOpen);
+            if (backdropEl) {
+                backdropEl.classList.toggle('hidden', !shouldOpen);
+            }
+        }
+
+        // فتح أو طي القوائم المنسدلة داخل الشريط الجانبي
+        function toggleSidebarDropdown(menuId, chevronId, forceOpen) {
+            const menuEl = document.getElementById(menuId);
+            const chevronEl = document.getElementById(chevronId);
+            if (!menuEl) return;
+
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : menuEl.classList.contains('hidden');
+            menuEl.classList.toggle('hidden', !shouldOpen);
+            if (chevronEl) {
+                chevronEl.classList.toggle('rotated', !shouldOpen);
+            }
+        }
+
+        function scrollToLeadershipBoard() {
+            document.getElementById('leadershipBanner')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function getActiveActorLabel() {
+            const presName = (document.getElementById('inputPresidentName')?.value || '').trim();
+            if (presName) return `${presName} • ⚖️ Head of Justice`;
+            return state.discordUser.connected ? `${state.discordUser.username} • ${state.discordUser.roleLabel}` : state.editorName;
+        }
+
+        function renderTraineeOptionVisibility() {
+            const isEnabled = Boolean(state.traineeOptionEnabled);
+            const isEn = state.lang === 'en';
+            const applyBtn = document.getElementById('traineeLawyerBtn');
+            const switchBtn = document.getElementById('traineeOptionSwitchBtn');
+            const switchIcon = document.getElementById('traineeOptionSwitchIcon');
+            const switchLabel = document.getElementById('traineeOptionSwitchLabel');
+            const sidebarToggleBtn = document.getElementById('sidebarTraineeToggleBtn');
+
+            if (applyBtn) {
+                applyBtn.classList.toggle('hidden', !isEnabled);
+            }
+            if (!isEnabled) {
+                closeTraineeLawyerModal();
+            }
+
+            if (switchBtn) {
+                switchBtn.setAttribute('aria-pressed', String(isEnabled));
+                switchBtn.className = isEnabled
+                    ? 'px-4 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/35 text-amber-300 text-xs font-black transition flex items-center gap-2'
+                    : 'px-4 py-2 rounded-2xl bg-slate-900/70 hover:bg-slate-800 border border-slate-700 text-slate-400 text-xs font-black transition flex items-center gap-2';
+            }
+            if (switchIcon) {
+                switchIcon.className = isEnabled ? 'fa-solid fa-toggle-on text-sm' : 'fa-solid fa-toggle-off text-sm';
+            }
+            if (switchLabel) {
+                switchLabel.textContent = isEn
+                    ? (isEnabled ? 'Apply Option: Enabled' : 'Apply Option: Disabled')
+                    : (isEnabled ? 'خيار التقديم: مفعّل للزوار' : 'خيار التقديم: معطّل للزوار');
+            }
+
+            if (sidebarToggleBtn) {
+                sidebarToggleBtn.className = isEnabled
+                    ? 'px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-black transition shrink-0'
+                    : 'px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-[11px] font-black transition shrink-0';
+                sidebarToggleBtn.textContent = isEn
+                    ? (isEnabled ? 'Enabled (Shown)' : 'Disabled (Hidden)')
+                    : (isEnabled ? 'مفعّل (ظاهر)' : 'معطّل (مخفي)');
+            }
+        }
+
+        function toggleTraineeOptionVisibility() {
+            state.traineeOptionEnabled = !state.traineeOptionEnabled;
+            persistTraineeOptionState(state.traineeOptionEnabled);
+
+            const now = getCurrentTimeLabel();
+            state.accessRecruitmentLogs.unshift({
+                time: now,
+                category: 'خيار التقديم',
+                actor: getActiveActorLabel(),
+                detail: state.traineeOptionEnabled
+                    ? 'تم تفعيل إظهار خيار التقديم على محامي متدرب للزوار'
+                    : 'تم تعطيل وإخفاء خيار التقديم على محامي متدرب عن الزوار'
+            });
+
+            renderTraineeOptionVisibility();
+            renderLogs();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+
+            const sidebarDrawer = document.getElementById('sidebarLogsDrawer');
+            if (sidebarDrawer && !sidebarDrawer.classList.contains('hidden')) {
+                toggleSidebarLogsDrawer(true);
+            }
+        }
+
+        function toggleRecruitmentStatus() {
+            state.recruitmentOpen = !state.recruitmentOpen;
+            const labelEl = document.getElementById('recruitmentStatusLabel');
+            const btnEl = document.getElementById('recruitmentBadgeBtn');
+            const now = getCurrentTimeLabel();
+
+            if (labelEl) {
+                labelEl.textContent = state.recruitmentOpen
+                    ? 'حالة التقديم: مفتوح الآن'
+                    : 'حالة التقديم: مغلق حالياً';
+            }
+            if (btnEl) {
+                btnEl.className = state.recruitmentOpen
+                    ? 'px-4 py-2 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-black transition flex items-center gap-2'
+                    : 'px-4 py-2 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-black transition flex items-center gap-2';
+            }
+
+            state.accessRecruitmentLogs.unshift({
+                time: now,
+                category: 'حالة التقديم',
+                actor: state.discordUser.connected ? `${state.discordUser.username} • ${state.discordUser.roleLabel}` : state.editorName,
+                detail: state.recruitmentOpen ? 'تم فتح باب التقديم القضائي' : 'تم إغلاق باب التقديم القضائي'
+            });
+            renderLogs();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+        }
+
+        function toggleSidebarLogsDrawer(forceOpen) {
+            const drawer = document.getElementById('sidebarLogsDrawer');
+            const listEl = document.getElementById('sidebarLogsList');
+            if (!drawer) return;
+
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !shouldOpen);
+
+            if (shouldOpen && listEl) {
+                const combined = [
+                    ...state.permissionLogs.map(l => ({
+                        time: l.time,
+                        title: `تعديل صلاحية: ${l.change}`,
+                        meta: `المُعدِّل: ${l.editor} • على: ${l.target}`
+                    })),
+                    ...state.accessRecruitmentLogs.map(l => ({
+                        time: l.time,
+                        title: `${l.category}: ${l.detail}`,
+                        meta: `بواسطة: ${l.actor}`
+                    }))
+                ];
+                listEl.innerHTML = combined.map(entry => `
+                    <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-0.5">
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+                            <span class="text-emerald-300 font-bold">سجل مرجعي</span>
+                            <span>${entry.time}</span>
+                        </div>
+                        <div class="font-extrabold text-slate-100">${entry.title}</div>
+                        <div class="text-[10px] text-slate-400">${entry.meta}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function openMainSection(sectionKey) {
+            if (state.activePage === 'live') {
+                closeLiveStreamsPage();
+            } else if (state.activePage === 'courts') {
+                closeCourtsSessionsPage();
+            } else if (state.activePage === 'application') {
+                state.activePage = 'home';
+                const appSection = document.getElementById('dojApplicationPage');
+                const homeMain = document.getElementById('homePageMain');
+                if (appSection) appSection.classList.add('hidden');
+                if (homeMain) homeMain.classList.remove('hidden');
+            }
+            if (sectionKey === 'home') {
+                toggleSidebar(false);
+                document.getElementById('leadershipBanner')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
+            if (sectionKey === 'logs') {
+                toggleSidebar(true);
+                toggleSidebarLogsDrawer(true);
+                document.getElementById('sidebarLogsDrawer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            if (sectionKey === 'access') {
+                toggleSidebar(true);
+                toggleSidebarDropdown('accessLeadershipDropdownMenu', 'accessLeadershipDropdownChevron', true);
+                const panel = document.getElementById('sidebarAccessPanel');
+                if (panel) panel.classList.remove('hidden');
+                panel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function switchSidebarTab(tabName) {
+            toggleSidebar(true);
+            const panel = document.getElementById('sidebarAccessPanel');
+            if (panel && tabName === 'access') {
+                toggleSidebarDropdown('accessLeadershipDropdownMenu', 'accessLeadershipDropdownChevron', true);
+                panel.classList.remove('hidden');
+                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // ربط زر فتح القائمة المنسدلة الخاصة بإدارة الأكسس والقيادة بإظهار/إخفاء اللوحة
+        const accessLeadershipBtn = document.querySelector('button[onclick*="accessLeadershipDropdownMenu"]');
+        if (accessLeadershipBtn) {
+            accessLeadershipBtn.addEventListener('click', () => {
+                const panel = document.getElementById('sidebarAccessPanel');
+                const menuEl = document.getElementById('accessLeadershipDropdownMenu');
+                if (panel && menuEl) {
+                    panel.classList.toggle('hidden', menuEl.classList.contains('hidden'));
+                }
+            });
+        }
+
+        function getCurrentTimeLabel() {
+            return new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // تهيئة مربعات اختيار الصلاحيات لإضافة رتبة جديدة
+        function renderNewRankPermissionsChecklist() {
+            const container = document.getElementById('newRankPermissionsChecks');
+            if (!container) return;
+            container.innerHTML = AVAILABLE_PERMISSIONS.map((perm, index) => `
+                <label class="flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer select-none">
+                    <input type="checkbox" class="new-rank-perm-cb rounded border-slate-600 bg-slate-900 text-amber-500 focus:ring-amber-400" value="${perm}" ${index === 0 ? 'checked' : ''}>
+                    <span>${perm}</span>
+                </label>
+            `).join('');
+        }
+
+        // مزامنة قوائم اختيار الرتب في الشريط الجانبي
+        function syncRanksSelectors(selectedRankId) {
+            const editSelect = document.getElementById('selectRankToEditPerms');
+            const targetMemberSelect = document.getElementById('selectTargetMember');
+
+            if (editSelect) {
+                const currentVal = selectedRankId || editSelect.value || (state.ranks[0] && state.ranks[0].id);
+                editSelect.innerHTML = state.ranks.map(r => `
+                    <option value="${r.id}">${r.name}${r.badge ? ` (${r.badge})` : ''}</option>
+                `).join('');
+                if (currentVal && state.ranks.some(r => r.id === currentVal)) {
+                    editSelect.value = currentVal;
+                }
+            }
+
+            if (targetMemberSelect) {
+                const existingOptions = new Set(Array.from(targetMemberSelect.options).map(o => o.value));
+                state.ranks.forEach(r => {
+                    if (!existingOptions.has(r.name)) {
+                        const opt = document.createElement('option');
+                        opt.value = r.name;
+                        opt.textContent = r.name;
+                        targetMemberSelect.appendChild(opt);
+                    }
+                });
+            }
+
+            syncLoginRankSelect();
+            loadRankPermissionsIntoEditor();
+        }
+
+        // تحميل صلاحيات الرتبة المختارة في قسم تعديل صلاحيات الرتب
+        function loadRankPermissionsIntoEditor() {
+            const editSelect = document.getElementById('selectRankToEditPerms');
+            const checksContainer = document.getElementById('editRankPermissionsChecks');
+            if (!editSelect || !checksContainer) return;
+
+            const rank = state.ranks.find(r => r.id === editSelect.value) || state.ranks[0];
+            if (!rank) return;
+
+            checksContainer.innerHTML = AVAILABLE_PERMISSIONS.map(perm => {
+                const isChecked = rank.permissions.includes(perm);
+                return `
+                    <label class="flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer select-none">
+                        <input type="checkbox" class="edit-rank-perm-cb rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-400" value="${perm}" ${isChecked ? 'checked' : ''}>
+                        <span>${perm}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        // إضافة رتبة جديدة وتسجيل العملية في اللوقات
+        function addNewRankFromSidebar() {
+            const nameInput = document.getElementById('inputNewRankName');
+            const badgeInput = document.getElementById('inputNewRankBadge');
+            const feedbackEl = document.getElementById('addRankFeedback');
+
+            const rawName = (nameInput?.value || '').trim();
+            const rawBadge = (badgeInput?.value || '').trim();
+            const rankName = rawName || 'رتبة قضائية جديدة';
+
+            const selectedPerms = Array.from(document.querySelectorAll('.new-rank-perm-cb:checked')).map(cb => cb.value);
+            const newRank = {
+                id: `rank-${Date.now()}`,
+                name: rankName,
+                badge: rawBadge || 'رتبة مضافة',
+                permissions: selectedPerms
+            };
+
+            state.ranks.push(newRank);
+            if (nameInput) nameInput.value = '';
+            if (badgeInput) badgeInput.value = '';
+
+            const presName = (document.getElementById('inputPresidentName')?.value || '').trim() || 'المستشار الأعلى';
+            const actorLabel = `${presName} • ⚖️ Head of Justice`;
+            const now = getCurrentTimeLabel();
+            const permsSummary = selectedPerms.length ? selectedPerms.join('، ') : 'بدون صلاحيات أولية';
+
+            state.permissionLogs.unshift({
+                time: now,
+                editor: actorLabel,
+                target: rankName,
+                change: `إضافة رتبة جديدة (${permsSummary})`
+            });
+
+            state.accessRecruitmentLogs.unshift({
+                time: now,
+                category: 'إضافة رتبة',
+                actor: actorLabel,
+                detail: `تمت إضافة الرتبة "${rankName}"${rawBadge ? ` [${rawBadge}]` : ''} بصلاحيات: ${permsSummary}`
+            });
+
+            syncRanksSelectors(newRank.id);
+            renderLoginLogoutControl();
+            renderLogs();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+
+            const sidebarDrawer = document.getElementById('sidebarLogsDrawer');
+            if (sidebarDrawer && !sidebarDrawer.classList.contains('hidden')) {
+                toggleSidebarLogsDrawer(true);
+            }
+
+            if (feedbackEl) {
+                feedbackEl.textContent = `تمت إضافة الرتبة "${rankName}" وتسجيلها في اللوقات.`;
+                feedbackEl.classList.remove('hidden');
+            }
+        }
+
+        // حفظ تعديل صلاحيات الرتبة المحددة وتسجيله في اللوقات
+        function saveRankPermissionsEdits() {
+            const editSelect = document.getElementById('selectRankToEditPerms');
+            const feedbackEl = document.getElementById('editRankPermsFeedback');
+            if (!editSelect) return;
+
+            const rank = state.ranks.find(r => r.id === editSelect.value);
+            if (!rank) return;
+
+            const updatedPerms = Array.from(document.querySelectorAll('.edit-rank-perm-cb:checked')).map(cb => cb.value);
+            rank.permissions = updatedPerms;
+
+            if (state.activeAccountRankId === rank.id && state.loggedInLawyer && !updatedPerms.includes(LOGIN_LOGOUT_PERMISSION_NAME)) {
+                const removedLawyer = state.loggedInLawyer;
+                state.onlineLawyers = state.onlineLawyers.filter(l => l.id !== removedLawyer.id);
+                state.loggedInLawyer = null;
+            }
+
+            const presName = (document.getElementById('inputPresidentName')?.value || '').trim() || 'المستشار الأعلى';
+            const actorLabel = `${presName} • ⚖️ Head of Justice`;
+            const now = getCurrentTimeLabel();
+            const permsSummary = updatedPerms.length ? updatedPerms.join('، ') : 'إزالة جميع الصلاحيات';
+
+            state.permissionLogs.unshift({
+                time: now,
+                editor: actorLabel,
+                target: rank.name,
+                change: `تعديل صلاحيات الرتبة إلى: ${permsSummary}`
+            });
+
+            state.accessRecruitmentLogs.unshift({
+                time: now,
+                category: 'صلاحيات الرتب',
+                actor: actorLabel,
+                detail: `تحديث صلاحيات رتبة "${rank.name}" (${permsSummary})`
+            });
+
+            syncLoginRankSelect();
+            renderLoginLogoutControl();
+            renderLogs();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+
+            const sidebarDrawer = document.getElementById('sidebarLogsDrawer');
+            if (sidebarDrawer && !sidebarDrawer.classList.contains('hidden')) {
+                toggleSidebarLogsDrawer(true);
+            }
+
+            if (feedbackEl) {
+                feedbackEl.textContent = `تم حفظ تعديل صلاحيات رتبة "${rank.name}" وتسجيله في اللوقات.`;
+                feedbackEl.classList.remove('hidden');
+            }
+        }
+
+        function renderLogs() {
+            const restrictedBanner = document.getElementById('logsRestrictedBanner');
+            const gridContainer = document.getElementById('logsGridContainer');
+            const permContainer = document.getElementById('memberPermissionLogsContainer');
+            const accessContainer = document.getElementById('accessRecruitmentLogsContainer');
+
+            if (!state.highRankPreview) {
+                if (restrictedBanner) restrictedBanner.classList.remove('hidden');
+                if (gridContainer) gridContainer.classList.add('hidden');
+                return;
+            }
+
+            if (restrictedBanner) restrictedBanner.classList.add('hidden');
+            if (gridContainer) gridContainer.classList.remove('hidden');
+
+            if (permContainer) {
+                permContainer.innerHTML = state.permissionLogs.map(item => `
+                    <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-1">
+                        <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold">
+                            <span class="text-amber-400">المُعدِّل: ${item.editor}</span>
+                            <span class="text-slate-500 font-mono">${item.time}</span>
+                        </div>
+                        <div class="text-xs font-extrabold text-emerald-400">الشخص / الرتبة المُعدَّل عليها: ${item.target}</div>
+                        <div class="text-xs text-slate-200 font-semibold">التعديل: ${item.change}</div>
+                    </div>
+                `).join('');
+            }
+
+            if (accessContainer) {
+                accessContainer.innerHTML = state.accessRecruitmentLogs.map(item => `
+                    <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-1">
+                        <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold">
+                            <span class="text-emerald-300">${item.category} • ${item.actor}</span>
+                            <span class="text-slate-500 font-mono">${item.time}</span>
+                        </div>
+                        <div class="text-xs text-slate-200 font-semibold">${item.detail}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function applyAccessAndLeadershipUpdate() {
+            const presInput = document.getElementById('inputPresidentName');
+            const depInput = document.getElementById('inputDeputyName');
+            const judgeInput = document.getElementById('inputJudgeName');
+            const targetSelect = document.getElementById('selectTargetMember');
+            const permSelect = document.getElementById('selectPermissionChange');
+
+            const presName = (presInput?.value || '').trim() || 'المستشار الأعلى';
+            const depName = (depInput?.value || '').trim() || 'نائب رئيس العدل';
+            const judgeName = (judgeInput?.value || '').trim() || 'القاضي سالم المنصور';
+
+            if (presInput) presInput.value = presName;
+            if (depInput) depInput.value = depName;
+            if (judgeInput) judgeInput.value = judgeName;
+
+            const targetRoleOrRank = targetSelect?.value || 'منصب القضاء (قاضي)';
+            const targetDisplay = `${judgeName} (${targetRoleOrRank})`;
+            const permissionChange = permSelect?.value || 'تحديث الصلاحيات';
+            const now = getCurrentTimeLabel();
+
+            document.getElementById('displayPresidentName').textContent = presName;
+            document.getElementById('displayDeputyName').textContent = depName;
+
+            state.permissionLogs.unshift({
+                time: now,
+                editor: `${presName} • ⚖️ Head of Justice`,
+                target: targetDisplay,
+                change: permissionChange
+            });
+
+            state.accessRecruitmentLogs.unshift({
+                time: now,
+                category: 'الأكسس والقيادة',
+                actor: `${presName} • ⚖️ Head of Justice`,
+                detail: `تطبيق "${permissionChange}" على (${targetDisplay})`
+            });
+
+            renderLogs();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+            const sidebarDrawer = document.getElementById('sidebarLogsDrawer');
+            if (sidebarDrawer && !sidebarDrawer.classList.contains('hidden')) {
+                toggleSidebarLogsDrawer(true);
+            }
+            applyLanguageUI();
+        }
+
+        const i18n = {
+            ar: {
+                docTitle: 'بوابة وزارة العدل (DOJ) — المنصة القضائية والرقابية',
+                langSwitchLabel: 'English',
+                brandTitle: 'البلدة الغامضة وزارة العدل — DOJ',
+                brandSubtitle: 'بوابة المعاينة والرقابة القضائية',
+                dojApplyNavBtnLabel: 'التقديم على وزارة العدل',
+                dojAppPageBadge: 'بوابة التوظيف والانضمام • وزارة العدل (DOJ)',
+                dojAppPageTitle: 'التقديم على وزارة العدل',
+                dojAppPageSubtitle: 'يرجى قراءة الشروط والأحكام التالية بعناية قبل تعبئة نموذج التقديم الرسمي.',
+                dojAppClosedMessageText: 'لايوجد تقديمات حالياً شاكرين لك اهتمامك',
+                dojAppAnnouncementText: 'تعلن رئاسة قسم العدل، ممثلةً بنقابة المحامين عن فتح باب التقديم للانضمام إلى القسم برتبة محامي متدرب',
+                backFromDojAppBtnLabel: 'العودة إلى الرئيسية',
+                dojAppTermsHeading: 'الشروط والأحكام:',
+                dojAppTermsList: [
+                    'ألا يقل عمر المتقدم عن 18 سنة.',
+                    'يُسمح بتقديم طلب واحد فقط.',
+                    'كتابة اسم الشخصية داخل السيرفر بالإنجليزية، من اسم أول واسم عائلة واقعيين، مثل: <span class="font-mono text-amber-300">Abdulrahman Al-Qahtani</span>.',
+                    'تعبئة جميع البيانات بدقة والتأكد من صحتها قبل إرسال الطلب، ولا تتحمل إدارة وزارة العدل مسؤولية الأخطاء الناتجة عن إدخال معلومات غير صحيحة.',
+                    'تقديم الطلب يُعد إقرارًا بالالتزام بمواعيد المقابلات النهائية، ولن يُقبل العذر عن عدم الحضور بعد تحديد الموعد.',
+                    'يجب أن تتطابق بيانات الشخصية داخل السيرفر مع المعلومات الواردة في الطلب.',
+                    'أن يكون سجل الشخصية خاليًا من الجرائم.'
+                ],
+                dojAppAgreeLabel: 'أقرّ بأنني قرأت جميع الشروط والأحكام وأوافق على الالتزام بها.',
+                dojAppFormLinkLabel: 'الانتقال إلى نموذج التقديم',
+                sidebarAccessBtn: 'إدارة الأكسس والشريط',
+                sidebarTitle: 'الشريط الجانبي الأيمن',
+                sidebarSubtitle: 'يفتح عند النقر — القوائم المنسدلة مغلقة افتراضياً',
+                dropdownNavTitle: 'قائمة التنقل السريع',
+                dropdownAddRankTitle: 'إضافة رتبة جديدة',
+                dropdownEditRankPermsTitle: 'تعديل صلاحيات الرتب',
+                dropdownAccessLeadershipTitle: 'إدارة الأكسس والقيادة',
+                sidebarDojApplyToggleTitle: 'حالة التقديم على وزارة العدل',
+                sidebarDojApplyToggleHint: 'فتح أو قفل التقديم على الوزارة',
+                sidebarTraineeToggleTitle: 'خيار التقديم على محامي متدرب',
+                sidebarTraineeToggleHint: 'تحكم فوري في ظهوره أو إخفائه',
+                labelNewRankName: 'اسم الرتبة أو المنصب الجديد',
+                labelNewRankBadge: 'الشارة أو المستوى (اختياري)',
+                labelNewRankPerms: 'الصلاحيات الأولية للرتبة',
+                btnAddRankSubmit: 'إضافة الرتبة وتسجيلها في اللوقات',
+                labelSelectRankToEdit: 'اختر الرتبة لتعديل صلاحياتها',
+                labelEditRankPermsList: 'صلاحيات الرتبة المحددة',
+                btnSaveRankPerms: 'حفظ تعديل صلاحيات الرتبة',
+                navHome: 'الصفحة الرئيسية',
+                navLogs: 'سجل اللوقات',
+                navAccess: 'الأكسس',
+                sidebarLogsTitle: 'سجل اللوقات الفوري',
+                hideBtn: 'إخفاء',
+                labelPresident: 'اسم الرئيس (⚖️ Head of Justice)',
+                labelDeputy: 'اسم النائب (⚖️ Deputy Head of Justice)',
+                labelJudge: 'اسم القاضي / عضو القضاء',
+                labelTarget: 'المنصب / الرتبة المستهدفة',
+                labelPermission: 'الصلاحية الممنوحة / المعدلة',
+                saveUpdateBtn: 'حفظ التعديل وتسجيله في اللوقات',
+                seniorRanksFooter: 'الرتب العلياء: Head & Deputy',
+                hiddenOwnerFooter: 'رتبة المالك مخفية',
+                heroDispatchBadge: 'DOJ',
+                heroDispatchLine: 'الجلسات والقرارات القضائية والرقابة النظامية مفعّلة',
+                heroTitleAccent: 'Department of Justice',
+                heroTitleMain: 'وزارة العدل',
+                heroSubtitle: 'البوابة الرسمية لوزارة العدل —    المرجعية، والأنظمة القضائية.',
+                heroActionBtn: 'الصفحة الرئيسية',
+                leadershipTag: 'القيادة العليا لوزارة العدل',
+                welcomeHeading: 'مرحباً بك في بوابة وزارة العدل (DOJ)',
+                traineeBtn: 'التقديم على محامي متدرب',
+                traineeModalBadge: 'نقابة المحامين • رئاسة قسم العدل',
+                traineeModalTitle: 'تعلن رئاسة قسم العدل، ممثلةً بنقابة المحامين عن فتح باب التقديم للانضمام إلى القسم برتبة محامي متدرب',
+                traineeModalConditionsHeading: 'يرجى قراءة الشروط التالية قبل تعبئة النموذج:',
+                traineeModalConditions: [
+                    'ألا يقل عمر المتقدم عن 18 سنة',
+                    'يُسمح بتقديم طلب واحد فقط',
+                    'كتابة اسم الشخصية داخل السيرفر بالإنجليزية، من اسم أول واسم عائلة واقعيين، مثل: <span class="font-mono text-amber-300">Abdulrahman Al-Qahtani</span>',
+                    'تعبئة جميع البيانات بدقة والتأكد من صحتها قبل إرسال الطلب، ولا تتحمل إدارة نقابة المحامين مسؤولية الأخطاء الناتجة عن إدخال معلومات غير صحيحة',
+                    'تقديم الطلب يُعد إقرارًا بالالتزام بمواعيد المقابلات النهائية، ولن يُقبل العذر عن عدم الحضور بعد تحديد الموعد',
+                    'يجب أن تتطابق بيانات الشخصية داخل السيرفر مع المعلومات الواردة في الطلب',
+                    'أن يكون سجل الشخصية خاليًا من الجرائم'
+                ],
+                traineeModalApplyLinkLabel: 'الانتقال إلى نموذج التقديم',
+                traineeModalCloseBtn: 'إغلاق',
+                recOpen: 'حالة التقديم: مفتوح الآن',
+                recClosed: 'حالة التقديم: مغلق حالياً',
+                circularText: 'تعميم رقابي: يُرجى الالتزام بالإجراءات النظامية وتوثيق كافة التعديلات في السجل المرجعي المعتمد.',
+                officialCode: 'DOJ-GOV • JUDICIAL PORTAL',
+                services: [
+                    { title: 'التوثيق والمحررات', desc: 'اعتماد العقود والوكالات والمحررات الرسمية للمواطنين والجهات المختصة.' },
+                    { title: 'المحاكم والجلسات', desc: 'تنظيم مواعيد الجلسات القضائية ومتابعة الإجراءات والمداولات النظامية.' },
+                    { title: 'شؤون القضاء والمحاماة', desc: 'تنظيم القيد والترخيص والخدمات العدلية للمواطنين والمشتغلين بالمهنة.' },
+                    { title: 'الأنظمة والخدمات العدلية', desc: 'استعراض الحقوق والأنظمة واللوائح القضائية المعتمدة للجميع.' }
+                ],
+                presTitle: 'رئيس العدل',
+                depTitle: 'نائب رئيس العدل',
+                lawTag: 'النظام الأساسي واللوائح القضائية',
+                lawHeading: 'القانون والبنود النظامية',
+                lawDesc: 'تم نقل عرض البنود إلى صفحة مستقلة متكاملة — اضغط على الزر لفتح جميع البنود.',
+                openClausesBtn: 'فتح صفحة البنود الكاملة',
+                citizenRightsTitle: 'حقوق المواطن',
+                citizenRights: [
+                    'الحق في التقاضي العادل وضمان قرينة البراءة حتى ثبوت الإدانة بحكم قضائي.',
+                    'الحق في معرفة أسباب الاستدعاء أو التهمة المنسوبة والاطلاع على الإجراءات النظامية.',
+                    'الحق في توكيل محامٍ للدفاع عنه في جميع مراحل التحقيق والمحاكمة.',
+                    'الحق في تقديم التظلمات والاعتراضات ضمن المدد النظامية المقررة.'
+                ],
+                judgesRightsTitle: 'حقوق القضاة',
+                judgesRights: [
+                    'الاستقلال القضائي الكامل في إصدار الأحكام والقرارات دون تدخل أو ضغط.',
+                    'الحماية النظامية والوظيفية أثناء تأدية المهام القضائية والفصل في المنازعات.',
+                    'الصلاحية الكاملة في إدارة الجلسات وضبط النظام وتقدير الأدلة وفق القانون.',
+                    'وضوح الصلاحيات الإدارية والرقابية وفق التسلسل القيادي لوزارة العدل.'
+                ],
+                lawyersRightsTitle: 'حقوق المحامين',
+                lawyersRights: [
+                    'الحق في الترافع والتمثيل القانوني عن الموكلين أمام الجهات المختصة.',
+                    'الحق في الاطلاع على أوراق القضية والملفات المسموح بها نظاماً لإعداد الدفاع.',
+                    'الاحترام المتبادل داخل الجلسات وتقديم المرافعات والمذكرات بحرية نظامية.',
+                    'الحفاظ على سرية العلاقة والمعلومات المتبادلة بين المحامي وموكله.'
+                ],
+                logsTag: 'الرقابة والمرجعية للرتب العلياء',
+                logsHeading: 'لوقات تعديل الصلاحيات والأكسس وفتح التقديم',
+                previewOn: 'وضع معاينة الرتب العلياء: مفعّل',
+                previewOff: 'وضع معاينة الرتب العلياء: متوقف',
+                openSidebarAccess: 'فتح الشريط الجانبي والأكسس',
+                permLogHeading: 'سجل تعديل صلاحيات الأشخاص (مرجعي)',
+                permLogBadge: 'من عدّل • التعديل • على من',
+                accessLogHeading: 'سجل لوقات الأكسس وفتح/إغلاق التقديم',
+                accessLogBadge: 'أكسس وتقديم',
+                footerText: 'بوابة وزارة العدل (DOJ) — معاينة مباشرة للنظام والرقابة والصلاحيات',
+                clausesTag: 'صفحة البنود النظامية الكاملة',
+                clausesHeading: 'جميع البنود القانونية والقضائية',
+                backHomeBtn: 'العودة إلى الصفحة الرئيسية',
+                clausesList: [
+                    { title: 'البند الأول: سيادة القانون', body: 'يخضع الجميع لأحكام القانون والإجراءات القضائية المعتمدة دون استثناء، وتُبنى القرارات والأحكام على الأدلة والإثباتات النظامية.' },
+                    { title: 'البند الثاني: النزاهة والحياد', body: 'يُحظر أي تعارض مصالح أو تأثير خارجي على سير التحقيق أو الجلسات القضائية، ويُلتزم بالشفافية والموضوعية في جميع المراحل.' },
+                    { title: 'البند الثالث: الالتزام بالإجراءات', body: 'تُوثَّق الأوامر والاستدعاءات والمذكرات رسمياً عبر القنوات المعتمدة لوزارة العدل، وتُحفظ في السجلات المرجعية للمراجعة الرقابية.' },
+                    { title: 'البند الرابع: ضمان الدفاع والعدالة', body: 'تكفل المنظومة القضائية حق الدفاع القانوني في جميع المراحل، ولا يُدان أي شخص أو يُعاقب إلا بناءً على إثبات معتبر نظاماً.' },
+                    { title: 'البند الخامس: السرية والانضباط', body: 'تُصان سرية المحاضر والملفات القضائية الحساسة، ويُحظر نشر أو تسريب أي معلومات قبل صدور القرار الرسمي المعتمد.' },
+                    { title: 'البند السادس: التظلم والاستئناف', body: 'يحق للمعنيين تقديم طلبات الاعتراض أو التظلم والطعن في القرارات وفق الضوابط والمدد المحددة في اللوائح النظامية.' }
+                ],
+                livePageTag: 'بث مباشر للأشخاص الآن',
+                livePageTitle: 'غرفة البثوث المباشرة (Live)',
+                livePageSubtitle: 'شاهد بثوث الأشخاص الجارية الآن، أو افتح بثاً جديداً وتابع التفاعل المباشر.',
+                toggleAddStreamBtn: 'بدء بث جديد',
+                backFromLiveBtn: 'العودة إلى الرئيسية',
+                addStreamFormTitle: 'إطلاق بث مباشر جديد',
+                labelStreamHost: 'اسم الشخص / المذيع',
+                labelStreamRole: 'الصفة أو الرتبة',
+                labelStreamTitle: 'عنوان البث المباشر',
+                submitNewStreamBtn: 'نشر البث الآن',
+                liveChatHeading: 'التفاعل المباشر',
+                liveChatStatus: 'متصل',
+                liveChatPlaceholder: 'اكتب رسالة للبث...',
+                liveListHeading: 'الأشخاص المباشرون الآن'
+            },
+            en: {
+                docTitle: 'Department of Justice (DOJ) Portal — Judicial & Oversight Platform',
+                langSwitchLabel: 'العربية',
+                brandTitle: 'MTRP Department of Justice — DOJ',
+                brandSubtitle: 'Judicial Preview & Oversight Portal',
+                dojApplyNavBtnLabel: 'Apply to Department of Justice',
+                dojAppPageBadge: 'Recruitment & Joining Portal • Department of Justice (DOJ)',
+                dojAppPageTitle: 'Apply to Department of Justice',
+                dojAppPageSubtitle: 'Please read the following terms and conditions carefully before filling out the official application form.',
+                dojAppClosedMessageText: 'There are currently no applications available. Thank you for your interest.',
+                dojAppAnnouncementText: 'The Presidency of the Justice Department, represented by the Bar Association, announces the opening of applications to join the department as a Trainee Lawyer',
+                backFromDojAppBtnLabel: 'Back to Home',
+                dojAppTermsHeading: 'Terms & Conditions:',
+                dojAppTermsList: [
+                    'The applicant must be at least 18 years old.',
+                    'Only one application is permitted.',
+                    'Write the in-server character name in English using a realistic first and last name, such as: <span class="font-mono text-amber-300">Abdulrahman Al-Qahtani</span>.',
+                    'Fill out all data accurately and verify its correctness before submitting; the Department of Justice administration is not responsible for errors resulting from entering incorrect information.',
+                    'Submitting the application constitutes an acknowledgment of commitment to final interview schedules, and excuses for absence after scheduling will not be accepted.',
+                    'In-server character data must match the information provided in the application.',
+                    'The character record must be free of crimes.'
+                ],
+                dojAppAgreeLabel: 'I acknowledge that I have read all terms and conditions and agree to abide by them.',
+                dojAppFormLinkLabel: 'Go to Application Form',
+                sidebarAccessBtn: 'Access & Sidebar',
+                sidebarTitle: 'Right Sidebar',
+                sidebarSubtitle: 'Opens on click — dropdowns start collapsed',
+                dropdownNavTitle: 'Quick Navigation Menu',
+                dropdownAddRankTitle: 'Add New Rank',
+                dropdownEditRankPermsTitle: 'Edit Rank Permissions',
+                dropdownAccessLeadershipTitle: 'Access & Leadership',
+                sidebarDojApplyToggleTitle: 'Apply to DOJ Status',
+                sidebarDojApplyToggleHint: 'Open or close DOJ applications',
+                sidebarTraineeToggleTitle: 'Trainee Lawyer Apply Option',
+                sidebarTraineeToggleHint: 'Instant control to show or hide it',
+                labelNewRankName: 'New Rank or Position Name',
+                labelNewRankBadge: 'Badge or Tier (Optional)',
+                labelNewRankPerms: 'Initial Rank Permissions',
+                btnAddRankSubmit: 'Add Rank & Record in Logs',
+                labelSelectRankToEdit: 'Select Rank to Edit Permissions',
+                labelEditRankPermsList: 'Selected Rank Permissions',
+                btnSaveRankPerms: 'Save Rank Permissions Update',
+                navHome: 'Home',
+                navLogs: 'Audit Logs',
+                navAccess: 'Access Control',
+                sidebarLogsTitle: 'Live Audit Logs',
+                hideBtn: 'Hide',
+                labelPresident: 'Head Name (⚖️ Head of Justice)',
+                labelDeputy: 'Deputy Name (⚖️ Deputy Head of Justice)',
+                labelJudge: 'Judge / Judicial Member Name',
+                labelTarget: 'Target Position / Rank',
+                labelPermission: 'Granted / Updated Permission',
+                saveUpdateBtn: 'Save Update & Record in Logs',
+                seniorRanksFooter: 'Senior Ranks: Head & Deputy',
+                hiddenOwnerFooter: 'Owner rank is hidden',
+                heroDispatchBadge: 'DOJ',
+                heroDispatchLine: 'Judicial sessions, rulings & statutory oversight active',
+                heroTitleAccent: 'Ministry of Justice',
+                heroTitleMain: 'Department of Justice',
+                heroSubtitle: 'A comprehensive justice platform serving the general public and DOJ members — exploring rights, regulations, services, and judicial rules.',
+                heroActionBtn: 'Home',
+                leadershipTag: 'DOJ High Command',
+                welcomeHeading: 'Welcome to the Department of Justice (DOJ) Portal',
+                traineeBtn: 'Apply for Trainee Lawyer',
+                traineeModalBadge: 'Bar Association • Presidency of the Justice Department',
+                traineeModalTitle: 'The Presidency of the Justice Department, represented by the Bar Association, announces the opening of applications to join the department as a Trainee Lawyer',
+                traineeModalConditionsHeading: 'Please read the following conditions before filling out the form:',
+                traineeModalConditions: [
+                    'The applicant must be at least 18 years old',
+                    'Only one application is permitted',
+                    'Write the in-server character name in English using a realistic first and last name, such as: <span class="font-mono text-amber-300">Abdulrahman Al-Qahtani</span>',
+                    'Fill out all data accurately and verify its correctness before submitting; the Bar Association administration is not responsible for errors resulting from entering incorrect information',
+                    'Submitting the application constitutes an acknowledgment of commitment to final interview schedules, and excuses for absence after scheduling will not be accepted',
+                    'In-server character data must match the information provided in the application',
+                    'The character record must be free of crimes'
+                ],
+                traineeModalApplyLinkLabel: 'Go to Application Form',
+                traineeModalCloseBtn: 'Close',
+                recOpen: 'Applications Status: Open Now',
+                recClosed: 'Applications Status: Closed',
+                circularText: 'Oversight Circular: Please adhere to statutory procedures and record all updates in the reference log.',
+                officialCode: 'DOJ-GOV • JUDICIAL PORTAL',
+                services: [
+                    { title: 'Notarization & Deeds', desc: 'Authentication of contracts, powers of attorney, and official deeds for citizens and entities.' },
+                    { title: 'Courts & Hearings', desc: 'Scheduling court hearings and following up on lawful proceedings and deliberations.' },
+                    { title: 'Judiciary & Legal Bar', desc: 'Managing accreditation, licensing, and justice services for citizens and practitioners.' },
+                    { title: 'Laws & Justice Services', desc: 'Browsing rights, statutes, and approved judicial regulations available to everyone.' }
+                ],
+                presTitle: 'Head of Justice',
+                depTitle: 'Deputy Head of Justice',
+                lawTag: 'Charter & Judicial Regulations',
+                lawHeading: 'Law & Statutory Clauses',
+                lawDesc: 'Full clauses are displayed in a dedicated standalone view — click the button to open all clauses.',
+                openClausesBtn: 'Open Full Clauses Page',
+                citizenRightsTitle: 'Citizen Rights',
+                citizenRights: [
+                    'Right to fair litigation and presumption of innocence until proven guilty by a judicial ruling.',
+                    'Right to know reasons for summons or charges and review lawful procedures.',
+                    'Right to retain legal counsel across all investigation and trial stages.',
+                    'Right to submit grievances and objections within prescribed legal timeframes.'
+                ],
+                judgesRightsTitle: 'Judges Rights',
+                judgesRights: [
+                    'Full judicial independence in issuing rulings and decisions without interference or pressure.',
+                    'Statutory and institutional protection while performing judicial duties and resolving disputes.',
+                    'Full authority to manage hearings, maintain order, and evaluate evidence under the law.',
+                    'Clear administrative and oversight powers aligned with the DOJ chain of command.'
+                ],
+                lawyersRightsTitle: 'Lawyers Rights',
+                lawyersRights: [
+                    'Right to plead and legally represent clients before competent authorities.',
+                    'Right to inspect permitted case files and records to prepare defense.',
+                    'Mutual respect in hearings and freedom to submit pleadings and briefs lawfully.',
+                    'Confidentiality of communications and information exchanged with clients.'
+                ],
+                logsTag: 'Senior Ranks Oversight & Reference',
+                logsHeading: 'Permissions, Access & Recruitment Logs',
+                previewOn: 'Senior Ranks Preview: Enabled',
+                previewOff: 'Senior Ranks Preview: Disabled',
+                openSidebarAccess: 'Open Sidebar & Access',
+                permLogHeading: 'Member Permissions Audit Log (Reference)',
+                permLogBadge: 'Editor • Change • Target',
+                accessLogHeading: 'Access & Recruitment Status Logs',
+                accessLogBadge: 'Access & Recruitment',
+                footerText: 'Department of Justice (DOJ) Portal — Live System, Oversight & Permissions Preview',
+                clausesTag: 'Full Statutory Clauses Page',
+                clausesHeading: 'All Legal & Judicial Clauses',
+                backHomeBtn: 'Back to Home',
+                clausesList: [
+                    { title: 'Clause 1: Rule of Law', body: 'All individuals are subject to the law and approved judicial procedures without exception, and decisions rely on lawful evidence.' },
+                    { title: 'Clause 2: Integrity & Impartiality', body: 'Conflicts of interest or external influence on investigations or hearings are prohibited, with full transparency and objectivity.' },
+                    { title: 'Clause 3: Procedural Compliance', body: 'Orders, summonses, and memoranda are documented through official DOJ channels and retained in reference logs for oversight.' },
+                    { title: 'Clause 4: Right to Defense & Justice', body: 'The judicial system guarantees legal defense at every stage, and no person is convicted or punished without valid legal proof.' },
+                    { title: 'Clause 5: Confidentiality & Discipline', body: 'Sensitive records and hearing minutes remain confidential, and unauthorized disclosure prior to formal decision is prohibited.' },
+                    { title: 'Clause 6: Grievance & Appeal', body: 'Concerned parties may submit objections, grievances, or appeals in accordance with applicable rules and deadlines.' }
+                ],
+                livePageTag: 'People Broadcasting Live Now',
+                livePageTitle: 'Live Broadcasts Room (Live)',
+                livePageSubtitle: 'Watch people streaming live right now, start a new broadcast, and follow live chat.',
+                toggleAddStreamBtn: 'Start New Live',
+                backFromLiveBtn: 'Back to Home',
+                addStreamFormTitle: 'Launch a New Live Stream',
+                labelStreamHost: 'Person / Broadcaster Name',
+                labelStreamRole: 'Role or Title',
+                labelStreamTitle: 'Live Stream Title',
+                submitNewStreamBtn: 'Go Live Now',
+                liveChatHeading: 'Live Chat',
+                liveChatStatus: 'Connected',
+                liveChatPlaceholder: 'Write a message to the stream...',
+                liveListHeading: 'People Live Now'
+            }
+        };
+
+        function setTextBySelector(selector, text) {
+            const el = document.querySelector(selector);
+            if (el) el.textContent = text;
+        }
+
+        function applyLanguageUI() {
+            const lang = state.lang === 'en' ? 'en' : 'ar';
+            const dict = i18n[lang];
+            const isEn = lang === 'en';
+
+            document.documentElement.lang = lang;
+            document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+            document.title = dict.docTitle;
+
+            setTextBySelector('#langSwitchLabel', dict.langSwitchLabel);
+            setTextBySelector('header .text-sm.sm\\:text-base.font-black', dict.brandTitle);
+            setTextBySelector('header .text-\\[11px\\].text-amber-400', dict.brandSubtitle);
+            setTextBySelector('#dojApplyNavBtnLabel', dict.dojApplyNavBtnLabel);
+            setTextBySelector('header button[onclick*="toggleSidebar(true)"] span', dict.sidebarAccessBtn);
+
+            const dojAppBadgeSpan = document.querySelector('#dojAppPageBadge span');
+            if (dojAppBadgeSpan) dojAppBadgeSpan.textContent = dict.dojAppPageBadge;
+            setTextBySelector('#dojAppPageTitle', dict.dojAppPageTitle);
+            setTextBySelector('#dojAppPageSubtitle', dict.dojAppPageSubtitle);
+            setTextBySelector('#dojAppClosedMessageText', dict.dojAppClosedMessageText);
+            setTextBySelector('#dojAppAnnouncementText', dict.dojAppAnnouncementText);
+            setTextBySelector('#backFromDojAppBtnLabel', dict.backFromDojAppBtnLabel);
+            const dojAppTermsHeadSpan = document.querySelector('#dojAppTermsHeading span');
+            if (dojAppTermsHeadSpan) dojAppTermsHeadSpan.textContent = dict.dojAppTermsHeading;
+            const dojAppTermsUl = document.getElementById('dojAppTermsList');
+            if (dojAppTermsUl && Array.isArray(dict.dojAppTermsList)) {
+                dojAppTermsUl.innerHTML = dict.dojAppTermsList.map(item => `
+                    <li class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>${item}</span>
+                    </li>
+                `).join('');
+            }
+            setTextBySelector('#dojAppAgreeLabel', dict.dojAppAgreeLabel);
+            setTextBySelector('#dojAppFormLinkLabel', dict.dojAppFormLinkLabel);
+            const backFromDojAppIcon = document.querySelector('#backFromDojAppBtn i');
+            if (backFromDojAppIcon) {
+                backFromDojAppIcon.className = isEn ? 'fa-solid fa-arrow-left' : 'fa-solid fa-arrow-right';
+            }
+
+            setTextBySelector('#rightSidebar h2 span', dict.sidebarTitle);
+            setTextBySelector('#sidebarSubtitleText', dict.sidebarSubtitle);
+            setTextBySelector('#dropdownNavTitle', dict.dropdownNavTitle);
+            setTextBySelector('#dropdownAddRankTitle', dict.dropdownAddRankTitle);
+            setTextBySelector('#dropdownEditRankPermsTitle', dict.dropdownEditRankPermsTitle);
+            setTextBySelector('#dropdownAccessLeadershipTitle', dict.dropdownAccessLeadershipTitle);
+            setTextBySelector('#sidebarDojApplyToggleTitle', dict.sidebarDojApplyToggleTitle);
+            setTextBySelector('#sidebarDojApplyToggleHint', dict.sidebarDojApplyToggleHint);
+            setTextBySelector('#sidebarTraineeToggleTitle', dict.sidebarTraineeToggleTitle);
+            setTextBySelector('#sidebarTraineeToggleHint', dict.sidebarTraineeToggleHint);
+
+            setTextBySelector('#labelNewRankName', dict.labelNewRankName);
+            setTextBySelector('#labelNewRankBadge', dict.labelNewRankBadge);
+            setTextBySelector('#labelNewRankPerms', dict.labelNewRankPerms);
+            setTextBySelector('#btnAddRankSubmit', dict.btnAddRankSubmit);
+            setTextBySelector('#labelSelectRankToEdit', dict.labelSelectRankToEdit);
+            setTextBySelector('#labelEditRankPermsList', dict.labelEditRankPermsList);
+            setTextBySelector('#btnSaveRankPerms', dict.btnSaveRankPerms);
+
+            setTextBySelector('.nav-item-home-label', dict.navHome);
+            setTextBySelector('.nav-item-logs-label', dict.navLogs);
+            setTextBySelector('.nav-item-access-label', dict.navAccess);
+
+            const sideLogsTitle = document.querySelector('#sidebarLogsDrawer span.text-emerald-300');
+            if (sideLogsTitle) sideLogsTitle.innerHTML = `<i class="fa-solid fa-clipboard-list"></i> ${dict.sidebarLogsTitle}`;
+            setTextBySelector('#sidebarLogsDrawer button[onclick*="toggleSidebarLogsDrawer(false)"]', dict.hideBtn);
+
+            setTextBySelector('label[for="inputPresidentName"]', dict.labelPresident);
+            setTextBySelector('label[for="inputDeputyName"]', dict.labelDeputy);
+            setTextBySelector('label[for="inputJudgeName"]', dict.labelJudge);
+            setTextBySelector('label[for="selectTargetMember"]', dict.labelTarget);
+            setTextBySelector('label[for="selectPermissionChange"]', dict.labelPermission);
+            setTextBySelector('#rightSidebar button[onclick="applyAccessAndLeadershipUpdate()"]', dict.saveUpdateBtn);
+
+            const sidebarFooterSpans = document.querySelectorAll('#rightSidebar > div.p-4 span');
+            if (sidebarFooterSpans[0]) sidebarFooterSpans[0].textContent = dict.seniorRanksFooter;
+            if (sidebarFooterSpans[1]) sidebarFooterSpans[1].textContent = dict.hiddenOwnerFooter;
+
+            setTextBySelector('#heroDispatchBadge', dict.heroDispatchBadge);
+            setTextBySelector('#heroDispatchLine', dict.heroDispatchLine);
+            const heroTitleEl = document.getElementById('heroMainTitle');
+            if (heroTitleEl) {
+                heroTitleEl.innerHTML = `<span class="text-amber-400 block">${dict.heroTitleAccent}</span><span class="text-white block mt-1">${dict.heroTitleMain}</span>`;
+            }
+            setTextBySelector('#heroSubtitle', dict.heroSubtitle);
+            setTextBySelector('#heroActionBtnLabel', dict.heroActionBtn);
+
+            const bannerSpan = document.querySelector('#leadershipBanner span.rounded-full');
+            if (bannerSpan) bannerSpan.innerHTML = `<i class="fa-solid fa-scale-balanced"></i> ${dict.leadershipTag}`;
+            setTextBySelector('#leadershipBanner h1', dict.welcomeHeading);
+            setTextBySelector('#traineeLawyerBtnLabel', dict.traineeBtn);
+            setTextBySelector('#recruitmentStatusLabel', state.recruitmentOpen ? dict.recOpen : dict.recClosed);
+            setTextBySelector('#dojCircularText', dict.circularText);
+            setTextBySelector('#dojOfficialCode', dict.officialCode);
+
+            const traineeBadgeEl = document.getElementById('traineeModalBadge');
+            if (traineeBadgeEl) traineeBadgeEl.innerHTML = `<i class="fa-solid fa-briefcase"></i> ${dict.traineeModalBadge}`;
+            setTextBySelector('#traineeModalTitle', dict.traineeModalTitle);
+            const traineeCondHeadingEl = document.getElementById('traineeModalConditionsHeading');
+            if (traineeCondHeadingEl) traineeCondHeadingEl.innerHTML = `<i class="fa-solid fa-clipboard-check"></i> <span>${dict.traineeModalConditionsHeading}</span>`;
+            const traineeCondListEl = document.getElementById('traineeModalConditionsList');
+            if (traineeCondListEl && Array.isArray(dict.traineeModalConditions)) {
+                traineeCondListEl.innerHTML = dict.traineeModalConditions.map(cond => `
+                    <li class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>${cond}</span>
+                    </li>
+                `).join('');
+            }
+            setTextBySelector('#traineeModalApplyLinkLabel', dict.traineeModalApplyLinkLabel);
+            setTextBySelector('#traineeModalCloseBtn', dict.traineeModalCloseBtn);
+
+            const srvCards = document.querySelectorAll('#dojServicesSection .grid > div');
+            srvCards.forEach((card, idx) => {
+                const s = dict.services && dict.services[idx];
+                if (!s) return;
+                const tEl = card.querySelector('.doj-srv-title');
+                const dEl = card.querySelector('.doj-srv-desc');
+                if (tEl) tEl.textContent = s.title;
+                if (dEl) dEl.textContent = s.desc;
+            });
+
+            const leaderCards = document.querySelectorAll('#leadershipBanner .grid > div');
+            if (leaderCards[0]) {
+                const sub = leaderCards[0].querySelectorAll('div.text-xs')[1];
+                if (sub) sub.textContent = dict.presTitle;
+            }
+            if (leaderCards[1]) {
+                const sub = leaderCards[1].querySelectorAll('div.text-xs')[1];
+                if (sub) sub.textContent = dict.depTitle;
+            }
+
+            setTextBySelector('#lawAndRightsSection .text-xs.font-extrabold.text-amber-400', dict.lawTag);
+            setTextBySelector('#lawAndRightsSection h2', dict.lawHeading);
+            setTextBySelector('#lawAndRightsSection p.text-xs.text-slate-400', dict.lawDesc);
+            const openClausesSpan = document.querySelector('#lawAndRightsSection button[onclick="openClausesModal()"] span');
+            if (openClausesSpan) openClausesSpan.textContent = dict.openClausesBtn;
+
+            const rightsCards = document.querySelectorAll('#lawAndRightsSection .grid.md\\:grid-cols-3 > div');
+            const rightsGroups = [
+                { title: dict.citizenRightsTitle, items: dict.citizenRights },
+                { title: dict.judgesRightsTitle, items: dict.judgesRights },
+                { title: dict.lawyersRightsTitle, items: dict.lawyersRights }
+            ];
+            rightsCards.forEach((card, idx) => {
+                const grp = rightsGroups[idx];
+                if (!grp) return;
+                const titleSpan = card.querySelector('div.font-black.text-base span');
+                if (titleSpan) titleSpan.textContent = grp.title;
+                const ul = card.querySelector('ul');
+                if (ul) {
+                    ul.className = `space-y-2 text-xs text-slate-300 leading-relaxed list-disc ${isEn ? 'pl-4' : 'pr-4'}`;
+                    ul.innerHTML = grp.items.map(t => `<li>${t}</li>`).join('');
+                }
+            });
+
+            setTextBySelector('#seniorLogsSection .text-xs.font-extrabold.text-amber-400', dict.logsTag);
+            setTextBySelector('#seniorLogsSection h2', dict.logsHeading);
+            setTextBySelector('#previewBtnLabel', state.highRankPreview ? dict.previewOn : dict.previewOff);
+            setTextBySelector('#seniorLogsSection button[onclick="toggleSidebar(true)"] span', dict.openSidebarAccess);
+
+            const logPanels = document.querySelectorAll('#logsGridContainer > div');
+            if (logPanels[0]) {
+                setTextBySelector('#logsGridContainer > div:nth-child(1) h3 span', dict.permLogHeading);
+                setTextBySelector('#logsGridContainer > div:nth-child(1) > div > span.rounded-full', dict.permLogBadge);
+            }
+            if (logPanels[1]) {
+                setTextBySelector('#logsGridContainer > div:nth-child(2) h3 span', dict.accessLogHeading);
+                setTextBySelector('#logsGridContainer > div:nth-child(2) > div > span.rounded-full', dict.accessLogBadge);
+            }
+            setTextBySelector('#footerPrimaryText', dict.footerText);
+
+            setTextBySelector('#clausesStandaloneModal span.text-xs.font-extrabold.text-amber-400', dict.clausesTag);
+            setTextBySelector('#clausesStandaloneModal h2', dict.clausesHeading);
+            setTextBySelector('#clausesStandaloneModal button.bg-amber-500', dict.backHomeBtn);
+            const clausesGrid = document.querySelector('#clausesStandaloneModal .grid');
+            if (clausesGrid) {
+                clausesGrid.innerHTML = dict.clausesList.map(c => `
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-black text-amber-400 text-sm">${c.title}</div>
+                        <p class="text-slate-300 leading-relaxed">${c.body}</p>
+                    </div>
+                `).join('');
+            }
+
+            setTextBySelector('#livePageTag', dict.livePageTag);
+            setTextBySelector('#livePageTitle', dict.livePageTitle);
+            setTextBySelector('#livePageSubtitle', dict.livePageSubtitle);
+            setTextBySelector('#toggleAddStreamBtnLabel', dict.toggleAddStreamBtn);
+            setTextBySelector('#backFromLiveBtnLabel', dict.backFromLiveBtn);
+            const addStreamTitleEl = document.getElementById('addStreamFormTitle');
+            if (addStreamTitleEl) addStreamTitleEl.innerHTML = `<i class="fa-solid fa-tower-broadcast"></i> <span>${dict.addStreamFormTitle}</span>`;
+            setTextBySelector('#labelStreamHost', dict.labelStreamHost);
+            setTextBySelector('#labelStreamRole', dict.labelStreamRole);
+            setTextBySelector('#labelStreamTitle', dict.labelStreamTitle);
+            setTextBySelector('#submitNewStreamBtnLabel', dict.submitNewStreamBtn);
+            const chatHeadEl = document.getElementById('liveChatHeading');
+            if (chatHeadEl) chatHeadEl.innerHTML = `<i class="fa-solid fa-comments"></i> <span>${dict.liveChatHeading}</span>`;
+            setTextBySelector('#liveChatStatus', dict.liveChatStatus);
+            const chatInputEl = document.getElementById('liveChatInput');
+            if (chatInputEl) chatInputEl.placeholder = dict.liveChatPlaceholder;
+            const liveListHeadEl = document.getElementById('liveListHeading');
+            if (liveListHeadEl) liveListHeadEl.innerHTML = `<i class="fa-solid fa-users text-amber-400"></i> <span>${dict.liveListHeading}</span>`;
+            const backIcon = document.querySelector('#backFromDojAppBtn i');
+            if (backIcon) {
+                backIcon.className = isEn ? 'fa-solid fa-arrow-left' : 'fa-solid fa-arrow-right';
+            }
+
+            renderDojApplicationAvailability();
+            renderTraineeOptionVisibility();
+            renderLoginLogoutControl();
+            renderCourtsSessionsPage();
+            renderLiveStreamsPage();
+        }
+
+        function toggleLanguage() {
+            state.lang = state.lang === 'ar' ? 'en' : 'ar';
+            applyLanguageUI();
+        }
+
+        function openTraineeLawyerModal() {
+            if (!state.traineeOptionEnabled) return;
+            const modal = document.getElementById('traineeLawyerModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTraineeLawyerModal() {
+            const modal = document.getElementById('traineeLawyerModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openClausesModal() {
+            const modal = document.getElementById('clausesStandaloneModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeClausesModal() {
+            const modal = document.getElementById('clausesStandaloneModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeTraineeLawyerModal();
+                closeClausesModal();
+                closeLoginActionModal();
+            }
+        });
+
+        function toggleHighRankPreview() {
+            state.highRankPreview = !state.highRankPreview;
+            renderLogs();
+            applyLanguageUI();
+        }
+
+        // تشغيل المعاينة الفورية وتهيئة القوائم المنسدلة والرتب عند التحميل
+        renderNewRankPermissionsChecklist();
+        syncRanksSelectors();
+        renderDojApplicationAvailability();
+        renderLoginLogoutControl();
+        renderCourtsSessionsPage();
+        renderLogs();
+        renderLiveStreamsPage();
+        applyLanguageUI();
+    </script>
+</body>
+</html>
