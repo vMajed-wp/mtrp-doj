@@ -174,10 +174,10 @@
                     <span>Live</span>
                 </button>
 
-                <button type="button" onclick="toggleLanguage()" id="langSwitchBtn" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-amber-300 text-xs font-black transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-language text-sm"></i>
-                    <span id="langSwitchLabel">English</span>
-                </button>
+                <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs font-black" role="group" aria-label="Language Switcher">
+                    <button type="button" id="langBtnAr" onclick="setLanguage('ar')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition">عربي</button>
+                    <button type="button" id="langBtnEn" onclick="setLanguage('en')" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">EN</button>
+                </div>
 
                 <!-- زر ترس الإدارة (يظهر فقط للمالك ومن يملك صلاحية مركز التحكم) -->
                 <button type="button" onclick="openAdminControlCenter()" id="adminGearBtn" class="hidden relative px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-amber-500/25" title="مركز تحكم الإدارة والمالك">
@@ -1136,18 +1136,31 @@
             </div>
         </div>
 
-        <!-- نموذج إضافة بث جديد (لمن لديه صلاحية live.broadcast) -->
+        <!-- نموذج إضافة قناة بث جديدة (لمن لديه صلاحية live.broadcast) -->
         <div id="addLiveStreamBox" class="hidden p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-amber-400/30 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h2 id="addStreamFormTitle" class="text-sm sm:text-base font-black text-amber-300 flex items-center gap-2">
                     <i class="fa-solid fa-tower-broadcast"></i>
-                    <span>إطلاق بث مباشر جديد</span>
+                    <span>إضافة قناة بث جديدة</span>
                 </h2>
                 <button type="button" onclick="toggleAddStreamForm(false)" class="text-xs text-slate-400 hover:text-white">إغلاق</button>
             </div>
-            <div class="grid sm:grid-cols-3 gap-3 text-xs">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
                 <div>
-                    <label for="newStreamHostInput" id="labelStreamHost" class="block text-[11px] font-bold text-slate-300 mb-1">اسم الشخص / المذيع</label>
+                    <label for="newStreamPlatformInput" id="labelStreamPlatform" class="block text-[11px] font-bold text-slate-300 mb-1">منصة البث *</label>
+                    <select id="newStreamPlatformInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+                        <option value="kick">Kick</option>
+                        <option value="twitch">Twitch</option>
+                        <option value="youtube">YouTube</option>
+                        <option value="tiktok">TikTok</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="newStreamChannelInput" id="labelStreamChannel" class="block text-[11px] font-bold text-slate-300 mb-1">اسم القناة أو الرابط *</label>
+                    <input id="newStreamChannelInput" type="text" required placeholder="مثال: username أو رابط القناة" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label for="newStreamHostInput" id="labelStreamHost" class="block text-[11px] font-bold text-slate-300 mb-1">اسم الشخص / المذيع *</label>
                     <input id="newStreamHostInput" type="text" placeholder="مثال: القاضي سالم المنصور" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
                 </div>
                 <div>
@@ -1155,45 +1168,41 @@
                     <input id="newStreamRoleInput" type="text" placeholder="مثال: ⚖️ قاضي دائرة" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
                 </div>
                 <div>
-                    <label for="newStreamTitleInput" id="labelStreamTitle" class="block text-[11px] font-bold text-slate-300 mb-1">عنوان البث المباشر</label>
-                    <input id="newStreamTitleInput" type="text" placeholder="مثال: متابعة الجلسات والإجراءات" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+                    <label for="newStreamTitleInput" id="labelStreamTitle" class="block text-[11px] font-bold text-slate-300 mb-1">عنوان البث (اختياري)</label>
+                    <input id="newStreamTitleInput" type="text" placeholder="مثال: بث مباشر من السيرفر" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
                 </div>
             </div>
-            <div class="flex justify-end">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                    <input id="newStreamIsLiveCheckbox" type="checkbox" checked class="rounded border-slate-600 bg-slate-950 text-rose-500 focus:ring-rose-400">
+                    <span>حالة القناة: مباشر الآن (LIVE)</span>
+                </label>
                 <button type="button" onclick="createLiveStream()" id="submitNewStreamBtn" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-black transition flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-white live-dot inline-block"></span>
-                    <span id="submitNewStreamBtnLabel">نشر البث الآن</span>
+                    <span id="submitNewStreamBtnLabel">إضافة القناة للبثوث</span>
                 </button>
             </div>
         </div>
 
         <!-- مشغل البث النشط المختار -->
         <div id="activeStreamStage" class="p-5 sm:p-6 rounded-3xl bg-[#11192e] border border-slate-800 grid lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 space-y-4">
-                <div class="relative rounded-2xl bg-slate-950 border border-slate-800 aspect-video flex flex-col justify-between p-5 overflow-hidden">
-                    <div class="flex items-center justify-between gap-2 z-10">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white text-[11px] font-black">
-                            <span class="w-2 h-2 rounded-full bg-white live-dot inline-block"></span>
-                            LIVE
-                        </span>
-                        <span id="stageViewersBadge" class="px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-amber-300 text-xs font-extrabold">
-                            <i class="fa-solid fa-eye ml-1"></i> <span id="stageViewersCount">0</span>
-                        </span>
-                    </div>
-
-                    <div class="text-center space-y-2 z-10 my-auto">
-                        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center text-2xl">
-                            <i class="fa-solid fa-broadcast-tower"></i>
+            <div class="lg:col-span-2 space-y-3">
+                <div id="livePlayerEmbedContainer" class="relative rounded-2xl bg-slate-950 border border-slate-800 aspect-video flex flex-col items-center justify-center overflow-hidden">
+                    <!-- يتم تحميل مشغل Kick / Twitch / YouTube / TikTok هنا -->
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="stagePlatformBadge" class="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-amber-300 text-[10px] font-black">LIVE</span>
+                            <span id="stageHostName" class="text-base sm:text-lg font-black text-white">لا توجد قناة مختارة</span>
+                            <span id="stageHostRole" class="text-xs font-bold text-amber-300"></span>
                         </div>
-                        <div id="stageHostName" class="text-lg sm:text-2xl font-black text-white">المستشار الأعلى</div>
-                        <div id="stageHostRole" class="text-xs font-bold text-amber-300">⚖️ رئيس العدل</div>
-                        <p id="stageStreamTitle" class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto"></p>
+                        <p id="stageStreamTitle" class="text-xs text-slate-400 mt-0.5"></p>
                     </div>
-
-                    <div class="flex items-center justify-between text-[11px] text-slate-400 z-10 border-t border-slate-800/80 pt-3">
-                        <span id="stageChannelLabel">القناة: DOJ-LIVE-01</span>
-                        <span id="stageQualityLabel" class="text-emerald-400 font-bold">اتصال مباشر نشط</span>
-                    </div>
+                    <a id="stageExternalChannelLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-black transition inline-flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span id="stageExternalLinkLabel">فتح القناة مباشرة</span>
+                    </a>
                 </div>
             </div>
 
@@ -1671,20 +1680,8 @@
             customSections: [],
             onlineLawyers: [],
             courtSessions: [],
-            selectedStreamId: 'stream-1',
-            liveStreams: [
-                {
-                    id: 'stream-1',
-                    host: 'المستشار الأعلى',
-                    role: '1- رئيس العدل',
-                    title: 'إحاطة مباشرة حول سير العمل والرقابة القضائية في البلدة الغامضة',
-                    channel: 'DOJ-LIVE-01',
-                    viewers: 142,
-                    messages: [
-                        { author: 'إدارة البث', text: 'مرحباً بالجميع في البث المباشر لبوابة وزارة العدل.' }
-                    ]
-                }
-            ],
+            selectedStreamId: null,
+            liveStreams: [],
             permissionLogs: [],
             accessRecruitmentLogs: []
         };
@@ -2940,7 +2937,86 @@
             if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
         }
 
-        // --- البثوث المباشرة ---
+        // --- البثوث المباشرة وقنوات الستريمرز (Kick / Twitch / YouTube / TikTok) ---
+        let lastRenderedPlayerKey = null;
+
+        const PLATFORM_META = {
+            kick: { label: 'Kick', badgeClass: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300', icon: 'fa-solid fa-k' },
+            twitch: { label: 'Twitch', badgeClass: 'bg-purple-500/15 border-purple-500/40 text-purple-300', icon: 'fa-brands fa-twitch' },
+            youtube: { label: 'YouTube', badgeClass: 'bg-rose-500/15 border-rose-500/40 text-rose-300', icon: 'fa-brands fa-youtube' },
+            tiktok: { label: 'TikTok', badgeClass: 'bg-sky-500/15 border-sky-500/40 text-sky-300', icon: 'fa-brands fa-tiktok' }
+        };
+
+        function parseStreamChannelInput(platform, rawInput) {
+            const val = (rawInput || '').trim();
+            if (!val) return null;
+
+            if (platform === 'kick') {
+                const handle = val.replace(/^https?:\/\/(www\.)?(player\.)?kick\.com\//i, '').split(/[/?#]/)[0].replace(/^@/, '');
+                if (!handle) return null;
+                return {
+                    handle,
+                    externalUrl: `https://kick.com/${encodeURIComponent(handle)}`,
+                    embedUrl: `https://player.kick.com/${encodeURIComponent(handle)}`
+                };
+            }
+
+            if (platform === 'twitch') {
+                const handle = val.replace(/^https?:\/\/(www\.|m\.)?twitch\.tv\//i, '').split(/[/?#]/)[0].replace(/^@/, '');
+                if (!handle) return null;
+                const parentHost = window.location.hostname;
+                return {
+                    handle,
+                    externalUrl: `https://www.twitch.tv/${encodeURIComponent(handle)}`,
+                    embedUrl: parentHost ? `https://player.twitch.tv/?channel=${encodeURIComponent(handle)}&parent=${encodeURIComponent(parentHost)}&muted=false` : ''
+                };
+            }
+
+            if (platform === 'youtube') {
+                let videoId = '';
+                const watchMatch = val.match(/[?&]v=([A-Za-z0-9_-]{11})/);
+                const shortMatch = val.match(/youtu\.be\/([A-Za-z0-9_-]{11})/);
+                const liveMatch = val.match(/youtube\.com\/(?:live|embed)\/([A-Za-z0-9_-]{11})/);
+                if (watchMatch) videoId = watchMatch[1];
+                else if (shortMatch) videoId = shortMatch[1];
+                else if (liveMatch) videoId = liveMatch[1];
+
+                if (videoId) {
+                    return {
+                        handle: videoId,
+                        externalUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
+                        embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`
+                    };
+                }
+                if (/^UC[A-Za-z0-9_-]{20,}$/.test(val)) {
+                    return {
+                        handle: val,
+                        externalUrl: `https://www.youtube.com/channel/${encodeURIComponent(val)}/live`,
+                        embedUrl: `https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(val)}`
+                    };
+                }
+                const handle = val.replace(/^https?:\/\/(www\.)?youtube\.com\//i, '').split(/[?#]/)[0];
+                const cleanUrl = /^https?:\/\//i.test(val) ? val : `https://www.youtube.com/${handle.startsWith('@') ? handle : '@' + handle}/live`;
+                return {
+                    handle: handle || val,
+                    externalUrl: cleanUrl,
+                    embedUrl: ''
+                };
+            }
+
+            if (platform === 'tiktok') {
+                const handle = val.replace(/^https?:\/\/(www\.|m\.)?tiktok\.com\//i, '').split(/[/?#]/)[0].replace(/^@/, '');
+                if (!handle) return null;
+                return {
+                    handle: `@${handle}`,
+                    externalUrl: `https://www.tiktok.com/@${encodeURIComponent(handle)}/live`,
+                    embedUrl: ''
+                };
+            }
+
+            return null;
+        }
+
         function toggleAddStreamForm(forceOpen) {
             if (!isCurrentUserOwner() && !hasPermission('live.broadcast')) return;
             const box = document.getElementById('addLiveStreamBox');
@@ -2956,27 +3032,64 @@
 
         function createLiveStream() {
             if (!isCurrentUserOwner() && !hasPermission('live.broadcast')) return;
-            const host = document.getElementById('newStreamHostInput').value.trim() || getCurrentActorLabel();
-            const role = document.getElementById('newStreamRoleInput').value.trim() || 'عضو وزارة العدل';
-            const title = document.getElementById('newStreamTitleInput').value.trim() || 'بث مباشر';
+            const platform = document.getElementById('newStreamPlatformInput')?.value || 'kick';
+            const channelRaw = (document.getElementById('newStreamChannelInput')?.value || '').trim();
+            const host = (document.getElementById('newStreamHostInput')?.value || '').trim();
+            const role = (document.getElementById('newStreamRoleInput')?.value || '').trim() || 'عضو وزارة العدل';
+            const title = (document.getElementById('newStreamTitleInput')?.value || '').trim() || 'بث مباشر';
+            const isLive = Boolean(document.getElementById('newStreamIsLiveCheckbox')?.checked);
+
+            const parsed = parseStreamChannelInput(platform, channelRaw);
+            if (!parsed || !host) return;
 
             const newStream = {
                 id: `stream-${Date.now()}`,
+                platform,
+                channelHandle: parsed.handle,
+                externalUrl: parsed.externalUrl,
+                embedUrl: parsed.embedUrl,
                 host,
                 role,
                 title,
-                channel: `DOJ-LIVE-0${state.liveStreams.length + 1}`,
-                viewers: 1,
+                isLive,
                 messages: [{ author: host, text: 'أهلاً بالجميع في البث المباشر.' }]
             };
             state.liveStreams.unshift(newStream);
             state.selectedStreamId = newStream.id;
+
+            document.getElementById('newStreamChannelInput').value = '';
             document.getElementById('newStreamHostInput').value = '';
             document.getElementById('newStreamRoleInput').value = '';
             document.getElementById('newStreamTitleInput').value = '';
             toggleAddStreamForm(false);
 
-            addAuditLog('البثوث المباشرة', `إطلاق بث مباشر جديد: ${title}`);
+            addAuditLog('قنوات البث المباشر', `إضافة قناة ${PLATFORM_META[platform]?.label || platform}: ${host} (${parsed.handle})`, host);
+            renderLiveStreamsPage();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+        }
+
+        function toggleLiveStreamStatus(streamId, event) {
+            if (event) event.stopPropagation();
+            if (!isCurrentUserOwner() && !hasPermission('live.broadcast')) return;
+            const stream = state.liveStreams.find(s => s.id === streamId);
+            if (!stream) return;
+            stream.isLive = !stream.isLive;
+            addAuditLog('قنوات البث المباشر', `تغيير حالة قناة ${stream.host} إلى ${stream.isLive ? 'مباشر (LIVE)' : 'أوفلاين'}`);
+            renderLiveStreamsPage();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+        }
+
+        function deleteLiveStream(streamId, event) {
+            if (event) event.stopPropagation();
+            if (!isCurrentUserOwner() && !hasPermission('live.broadcast')) return;
+            const stream = state.liveStreams.find(s => s.id === streamId);
+            if (!stream) return;
+            state.liveStreams = state.liveStreams.filter(s => s.id !== streamId);
+            if (state.selectedStreamId === streamId) {
+                state.selectedStreamId = state.liveStreams[0]?.id || null;
+                lastRenderedPlayerKey = null;
+            }
+            addAuditLog('قنوات البث المباشر', `حذف قناة البث: ${stream.host} (${stream.channelHandle || ''})`, stream.host);
             renderLiveStreamsPage();
             if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
         }
@@ -2996,6 +3109,7 @@
 
             const stream = state.liveStreams.find(s => s.id === state.selectedStreamId) || state.liveStreams[0];
             if (!stream) return;
+            if (!Array.isArray(stream.messages)) stream.messages = [];
             stream.messages.push({ author: `@${acc.username}`, text });
             input.value = '';
             renderLiveStreamsPage();
@@ -3003,53 +3117,151 @@
         }
 
         function renderLiveStreamsPage() {
+            const isEn = state.lang === 'en';
             const canBroadcast = isCurrentUserOwner() || hasPermission('live.broadcast');
             const addBtn = document.getElementById('toggleAddStreamBtn');
             if (addBtn) addBtn.classList.toggle('hidden', !canBroadcast);
 
-            const current = state.liveStreams.find(s => s.id === state.selectedStreamId) || state.liveStreams[0];
-            if (current) {
-                document.getElementById('stageViewersCount').textContent = String(current.viewers);
-                document.getElementById('stageHostName').textContent = current.host;
-                document.getElementById('stageHostRole').textContent = current.role;
-                document.getElementById('stageStreamTitle').textContent = current.title;
-                document.getElementById('stageChannelLabel').textContent = `القناة: ${current.channel}`;
+            // ترتيب القنوات: المباشرة أولاً ثم الأوفلاين
+            const sortedStreams = [...state.liveStreams].sort((a, b) => Number(Boolean(b.isLive)) - Number(Boolean(a.isLive)));
+            const current = sortedStreams.find(s => s.id === state.selectedStreamId) || sortedStreams[0] || null;
+            if (current && state.selectedStreamId !== current.id) {
+                state.selectedStreamId = current.id;
+            }
 
-                const chatBox = document.getElementById('liveChatMessages');
-                if (chatBox) {
-                    chatBox.innerHTML = (current.messages || []).map(m => `
-                        <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 space-y-0.5">
-                            <div class="text-[11px] font-black text-amber-300">${escapeHtml(m.author)}</div>
-                            <div class="text-xs text-slate-200">${escapeHtml(m.text)}</div>
+            const embedBox = document.getElementById('livePlayerEmbedContainer');
+            const platBadge = document.getElementById('stagePlatformBadge');
+            const extLink = document.getElementById('stageExternalChannelLink');
+            const chatBox = document.getElementById('liveChatMessages');
+
+            if (!current) {
+                lastRenderedPlayerKey = null;
+                if (embedBox) {
+                    embedBox.innerHTML = `
+                        <div class="text-center p-6 space-y-2.5">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center text-2xl">
+                                <i class="fa-solid fa-broadcast-tower"></i>
+                            </div>
+                            <div class="text-sm font-black text-white">${isEn ? 'No broadcast channels added yet' : 'لا توجد قنوات بث مضافة حالياً'}</div>
+                            <p class="text-xs text-slate-400 max-w-md">${isEn ? 'Admins can add Kick, Twitch, YouTube, or TikTok channels using the Add Channel button.' : 'يمكن للإدارة أو المالك إضافة قنوات Kick أو Twitch أو YouTube أو TikTok من زر إضافة قناة بث بالأعلى.'}</p>
                         </div>
-                    `).join('');
+                    `;
+                }
+                document.getElementById('stageHostName').textContent = isEn ? 'No Channel Selected' : 'لا توجد قناة مختارة';
+                document.getElementById('stageHostRole').textContent = '';
+                document.getElementById('stageStreamTitle').textContent = '';
+                if (platBadge) platBadge.textContent = 'LIVE';
+                if (extLink) extLink.classList.add('hidden');
+                if (chatBox) chatBox.innerHTML = `<div class="text-center text-slate-500 py-6 text-[11px]">${isEn ? 'Select a channel to chat' : 'اختر قناة للمشاركة في التفاعل'}</div>`;
+            } else {
+                const pMeta = PLATFORM_META[current.platform] || PLATFORM_META.kick;
+                // إعادة بناء رابط التضمين في حال كان Twitch على دومين حقيقي
+                const parsedCheck = parseStreamChannelInput(current.platform, current.channelHandle || current.externalUrl || '');
+                const activeEmbedUrl = current.embedUrl || (parsedCheck ? parsedCheck.embedUrl : '');
+                const activeExtUrl = current.externalUrl || (parsedCheck ? parsedCheck.externalUrl : '#');
+
+                const renderKey = `${current.id}::${activeEmbedUrl}::${state.lang}`;
+                if (embedBox && lastRenderedPlayerKey !== renderKey) {
+                    lastRenderedPlayerKey = renderKey;
+                    if (activeEmbedUrl) {
+                        embedBox.innerHTML = `
+                            <iframe src="${escapeHtml(activeEmbedUrl)}" class="w-full h-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
+                        `;
+                    } else {
+                        embedBox.innerHTML = `
+                            <div class="text-center p-6 space-y-3">
+                                <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center text-2xl">
+                                    <i class="${pMeta.icon}"></i>
+                                </div>
+                                <div class="text-base font-black text-white">${escapeHtml(current.host)} (${escapeHtml(pMeta.label)})</div>
+                                <p class="text-xs text-slate-300 max-w-md">${
+                                    current.platform === 'twitch'
+                                        ? (isEn ? 'Twitch embeds require hosting on a web domain or localhost. Click below to watch directly on Twitch.' : 'مشغّل Twitch يعمل عند رفع الموقع على دومين أو localhost — يمكنك المشاهدة مباشرة عبر الزر بالأسفل.')
+                                        : (isEn ? 'This platform opens directly in a new tab for the best viewing experience.' : 'هذه المنصة تُفتح مباشرة في نافذة جديدة لمشاهدة البث بأفضل جودة.')
+                                }</p>
+                                <a href="${escapeHtml(activeExtUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-lg shadow-amber-500/20">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    <span>${isEn ? `Watch on ${pMeta.label}` : `مشاهدة البث على ${pMeta.label}`}</span>
+                                </a>
+                            </div>
+                        `;
+                    }
+                }
+
+                if (platBadge) {
+                    platBadge.className = `px-2.5 py-0.5 rounded-full border text-[10px] font-black inline-flex items-center gap-1 ${pMeta.badgeClass}`;
+                    platBadge.innerHTML = `<i class="${pMeta.icon}"></i><span>${pMeta.label}</span>`;
+                }
+                document.getElementById('stageHostName').textContent = current.host;
+                document.getElementById('stageHostRole').textContent = current.role || '';
+                document.getElementById('stageStreamTitle').textContent = current.title || '';
+                if (extLink) {
+                    extLink.href = activeExtUrl;
+                    extLink.classList.remove('hidden');
+                }
+
+                if (chatBox) {
+                    const msgs = current.messages || [];
+                    chatBox.innerHTML = msgs.length
+                        ? msgs.map(m => `
+                            <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 space-y-0.5">
+                                <div class="text-[11px] font-black text-amber-300">${escapeHtml(m.author)}</div>
+                                <div class="text-xs text-slate-200">${escapeHtml(m.text)}</div>
+                            </div>
+                        `).join('')
+                        : `<div class="text-center text-slate-500 py-6 text-[11px]">${isEn ? 'No messages yet' : 'لا توجد رسائل بعد'}</div>`;
                     chatBox.scrollTop = chatBox.scrollHeight;
                 }
             }
 
             const grid = document.getElementById('liveStreamsGrid');
             if (grid) {
-                grid.innerHTML = state.liveStreams.map(s => {
+                if (!sortedStreams.length) {
+                    grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-6 rounded-2xl bg-[#11192e] border border-slate-800 text-center text-xs text-slate-400">${isEn ? 'No channels added yet.' : 'لم تتم إضافة قنوات بث بعد.'}</div>`;
+                    return;
+                }
+
+                grid.innerHTML = sortedStreams.map(s => {
                     const isSelected = current && s.id === current.id;
+                    const pMeta = PLATFORM_META[s.platform] || PLATFORM_META.kick;
+                    const liveNow = s.isLive !== false;
                     return `
-                        <div onclick="selectLiveStream('${escapeHtml(s.id)}')" role="button" tabindex="0" class="p-5 rounded-3xl ${isSelected ? 'bg-[#16223d] border-amber-400/60' : 'bg-[#11192e] border-slate-800 hover:border-amber-400/35'} border transition cursor-pointer flex flex-col justify-between gap-4">
+                        <div onclick="selectLiveStream('${escapeHtml(s.id)}')" role="button" tabindex="0" class="p-5 rounded-3xl ${isSelected ? 'bg-[#16223d] border-amber-400/60' : 'bg-[#11192e] border-slate-800 hover:border-amber-400/35'} border transition cursor-pointer flex flex-col justify-between gap-3">
                             <div class="space-y-2.5">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-black">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 live-dot inline-block"></span>
-                                        LIVE
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-black ${
+                                        liveNow
+                                            ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                                            : 'bg-slate-900 border-slate-700 text-slate-400'
+                                    }">
+                                        ${liveNow ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500 live-dot inline-block"></span>LIVE' : (isEn ? 'OFFLINE' : 'أوفلاين')}
                                     </span>
-                                    <span class="text-xs font-extrabold text-amber-300"><i class="fa-solid fa-eye ml-1"></i>${Number(s.viewers) || 0}</span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-black ${pMeta.badgeClass}">
+                                        <i class="${pMeta.icon}"></i>
+                                        <span>${pMeta.label}</span>
+                                    </span>
                                 </div>
                                 <div>
                                     <div class="text-base font-black text-white">${escapeHtml(s.host)}</div>
-                                    <div class="text-[11px] font-bold text-amber-300/90">${escapeHtml(s.role)}</div>
+                                    <div class="text-[11px] font-bold text-amber-300/90">${escapeHtml(s.role || '')}</div>
                                 </div>
-                                <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(s.title)}</p>
+                                <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(s.title || '')}</p>
                             </div>
-                            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
-                                <span class="font-mono text-slate-400">${escapeHtml(s.channel)}</span>
-                                <span class="font-black ${isSelected ? 'text-amber-300' : 'text-sky-300'}">${isSelected ? 'قيد المشاهدة' : 'مشاهدة البث'}</span>
+                            <div class="space-y-2 pt-2 border-t border-slate-800/80 text-[11px]">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono text-slate-400 truncate max-w-[60%]">${escapeHtml(s.channelHandle || '')}</span>
+                                    <span class="font-black ${isSelected ? 'text-amber-300' : 'text-sky-300'}">${isSelected ? (isEn ? 'Watching' : 'قيد المشاهدة') : (isEn ? 'Watch' : 'مشاهدة')}</span>
+                                </div>
+                                ${canBroadcast ? `
+                                    <div class="flex items-center gap-1.5 pt-1">
+                                        <button type="button" onclick="toggleLiveStreamStatus('${escapeHtml(s.id)}', event)" class="flex-1 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-black text-amber-300 transition">
+                                            ${liveNow ? (isEn ? 'Set Offline' : 'تحويل أوفلاين') : (isEn ? 'Set LIVE' : 'تحويل مباشر')}
+                                        </button>
+                                        <button type="button" onclick="deleteLiveStream('${escapeHtml(s.id)}', event)" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-[10px] font-black text-rose-300 transition">
+                                            ${isEn ? 'Delete' : 'حذف'}
+                                        </button>
+                                    </div>
+                                ` : ''}
                             </div>
                         </div>
                     `;
@@ -3233,11 +3445,443 @@
             if (state.activePage === 'admin') renderAdminControlCenter();
             if (state.activePage === 'courts') renderCourtsSessionsPage();
             if (state.activePage === 'live') renderLiveStreamsPage();
+
+            applyLanguageUI();
         }
 
         // =========================================================================
-        // 8. أدوات مساعدة والنوافذ وتبديل اللغة
+        // 8. أدوات مساعدة والنوافذ وتبديل اللغة الكامل (عربي / English)
         // =========================================================================
+        const LANG_STORAGE_KEY = 'doj_portal_lang_v2';
+
+        const SITE_I18N = {
+            ar: {
+                docTitle: 'بوابة وزارة العدل (DOJ) — المنصة القضائية والرقابية',
+                brandTitle: 'البلدة الغامضة وزارة العدل — DOJ',
+                brandSubtitle: 'بوابة المعاينة والرقابة القضائية',
+                maintenanceHeaderTag: 'وضع الصيانة مفعّل',
+                headerLogin: 'تسجيل الدخول',
+                headerLogout: 'خروج',
+                dojApplyNav: 'التقديم على وزارة العدل',
+                adminGear: 'الإدارة',
+                sidebarMenuBtn: 'القائمة',
+                sidebarTitle: 'قائمة التنقل السريع',
+                sidebarSubtitle: 'بوابة وزارة العدل (DOJ)',
+                sidebarLogin: 'تسجيل الدخول',
+                sidebarRegister: 'إنشاء حساب',
+                sidebarLogout: 'تسجيل الخروج',
+                navHome: 'الصفحة الرئيسية',
+                navCourts: 'المحاكم والجلسات',
+                navLive: 'البثوث المباشرة (Live)',
+                navApply: 'التقديم على وزارة العدل',
+                navAdminCenter: 'مركز تحكم الإدارة والمالك',
+                heroDispatchLine: 'الجلسات والقرارات القضائية والرقابة النظامية مفعّلة',
+                heroTitleAccent: 'Department of Justice',
+                heroTitleMain: 'وزارة العدل',
+                heroSubtitle: 'منصة عدلية شاملة لخدمة عموم المواطنين وأعضاء وزارة العدل — استعراض الحقوق والأنظمة والخدمات واللوائح القضائية.',
+                heroActionBtn: 'الصفحة الرئيسية',
+                leadershipTag: 'القيادة العليا لوزارة العدل',
+                welcomeHeading: 'مرحباً بك في بوابة وزارة العدل (DOJ)',
+                traineeBtn: 'التقديم على محامي متدرب',
+                recOpen: 'حالة التقديم: مفتوح الآن',
+                recClosed: 'حالة التقديم: مغلق حالياً',
+                circularText: 'تعميم رقابي: يُرجى الالتزام بالإجراءات النظامية وتوثيق كافة التعديلات في السجل المرجعي المعتمد.',
+                lawTag: 'النظام الأساسي واللوائح القضائية',
+                lawHeading: 'القانون والبنود النظامية',
+                lawDesc: 'تم نقل عرض البنود إلى صفحة مستقلة متكاملة — اضغط على الزر لفتح جميع البنود.',
+                openClausesBtn: 'فتح صفحة البنود الكاملة',
+                citizenRightsTitle: 'حقوق المواطن',
+                citizenRights: [
+                    'الحق في التقاضي العادل وضمان قرينة البراءة حتى ثبوت الإدانة بحكم قضائي.',
+                    'الحق في معرفة أسباب الاستدعاء أو التهمة المنسوبة والاطلاع على الإجراءات النظامية.',
+                    'الحق في توكيل محامٍ للدفاع عنه في جميع مراحل التحقيق والمحاكمة.',
+                    'الحق في تقديم التظلمات والاعتراضات ضمن المدد النظامية المقررة.'
+                ],
+                judgesRightsTitle: 'حقوق القضاة',
+                judgesRights: [
+                    'الاستقلال القضائي الكامل في إصدار الأحكام والقرارات دون تدخل أو ضغط.',
+                    'الحماية النظامية والوظيفية أثناء تأدية المهام القضائية والفصل في المنازعات.',
+                    'الصلاحية الكاملة في إدارة الجلسات وضبط النظام وتقدير الأدلة وفق القانون.',
+                    'وضوح الصلاحيات الإدارية والرقابية وفق التسلسل القيادي لوزارة العدل.'
+                ],
+                lawyersRightsTitle: 'حقوق المحامين',
+                lawyersRights: [
+                    'الحق في الترافع والتمثيل القانوني عن الموكلين أمام الجهات المختصة.',
+                    'الحق في الاطلاع على أوراق القضية والملفات المسموح بها نظاماً لإعداد الدفاع.',
+                    'الاحترام المتبادل داخل الجلسات وتقديم المرافعات والمذكرات بحرية نظامية.',
+                    'الحفاظ على سرية العلاقة والمعلومات المتبادلة بين المحامي وموكله.'
+                ],
+                clausesTag: 'صفحة البنود النظامية الكاملة',
+                clausesHeading: 'جميع البنود القانونية والقضائية',
+                backHomeBtn: 'العودة إلى الصفحة الرئيسية',
+                clausesList: [
+                    { title: 'البند الأول: سيادة القانون', body: 'يخضع الجميع لأحكام القانون والإجراءات القضائية المعتمدة دون استثناء، وتُبنى القرارات والأحكام على الأدلة والإثباتات النظامية.' },
+                    { title: 'البند الثاني: النزاهة والحياد', body: 'يُحظر أي تعارض مصالح أو تأثير خارجي على سير التحقيق أو الجلسات القضائية، ويُلتزم بالشفافية والموضوعية في جميع المراحل.' },
+                    { title: 'البند الثالث: الالتزام بالإجراءات', body: 'تُوثَّق الأوامر والاستدعاءات والمذكرات رسمياً عبر القنوات المعتمدة لوزارة العدل، وتُحفظ في السجلات المرجعية للمراجعة الرقابية.' },
+                    { title: 'البند الرابع: ضمان الدفاع والعدالة', body: 'تكفل المنظومة القضائية حق الدفاع القانوني في جميع المراحل، ولا يُدان أي شخص أو يُعاقب إلا بناءً على إثبات معتبر نظاماً.' },
+                    { title: 'البند الخامس: السرية والانضباط', body: 'تُصان سرية المحاضر والملفات القضائية الحساسة، ويُحظر نشر أو تسريب أي معلومات قبل صدور القرار الرسمي المعتمد.' },
+                    { title: 'البند السادس: التظلم والاستئناف', body: 'يحق للمعنيين تقديم طلبات الاعتراض أو التظلم والطعن في القرارات وفق الضوابط والمدد المحددة في اللوائح النظامية.' }
+                ],
+                traineeModalBadge: 'نقابة المحامين • رئاسة قسم العدل',
+                traineeModalTitle: 'تعلن رئاسة قسم العدل، ممثلةً بنقابة المحامين عن فتح باب التقديم للانضمام إلى القسم برتبة محامي متدرب',
+                traineeModalConditionsHeading: 'يرجى قراءة الشروط التالية قبل تعبئة النموذج:',
+                traineeModalConditions: [
+                    'ألا يقل عمر المتقدم عن 18 سنة',
+                    'يُسمح بتقديم طلب واحد فقط',
+                    'كتابة اسم الشخصية داخل السيرفر بالإنجليزية، من اسم أول واسم عائلة واقعيين، مثل: <span class="font-mono text-amber-300">Abdulrahman Al-Qahtani</span>',
+                    'تعبئة جميع البيانات بدقة والتأكد من صحتها قبل إرسال الطلب، ولا تتحمل إدارة نقابة المحامين مسؤولية الأخطاء الناتجة عن إدخال معلومات غير صحيحة',
+                    'تقديم الطلب يُعد إقرارًا بالالتزام بمواعيد المقابلات النهائية، ولن يُقبل العذر عن عدم الحضور بعد تحديد الموعد',
+                    'يجب أن تتطابق بيانات الشخصية داخل السيرفر مع المعلومات الواردة في الطلب',
+                    'أن يكون سجل الشخصية خاليًا من الجرائم'
+                ],
+                traineeModalApplyLink: 'الانتقال إلى نموذج التقديم',
+                traineeModalClose: 'إغلاق',
+                dojAppPageBadge: 'بوابة التوظيف والانضمام • وزارة العدل (DOJ)',
+                dojAppPageTitle: 'التقديم على وزارة العدل',
+                dojAppPageSubtitle: 'يرجى قراءة الشروط والأحكام التالية بعناية قبل تعبئة نموذج التقديم الرسمي.',
+                dojAppClosedMsg: 'لايوجد تقديمات حالياً شاكرين لك اهتمامك',
+                dojAppAnnouncement: 'تعلن رئاسة قسم العدل، ممثلةً بنقابة المحامين عن فتح باب التقديم للانضمام إلى القسم برتبة محامي متدرب',
+                dojAppTermsHeading: 'الشروط والأحكام:',
+                dojAppAgreeLabel: 'أقرّ بأنني قرأت جميع الشروط والأحكام وأوافق على الالتزام بها.',
+                dojAppFormLink: 'الانتقال إلى نموذج التقديم',
+                backToHomeShort: 'العودة إلى الرئيسية',
+                livePageTag: 'بث مباشر للأشخاص الآن',
+                livePageTitle: 'غرفة البثوث المباشرة (Live)',
+                livePageSubtitle: 'شاهد بثوث الأشخاص الجارية الآن وتابع التفاعل المباشر.',
+                toggleAddStreamBtn: 'إضافة قناة بث',
+                addStreamFormTitle: 'إضافة قناة بث جديدة',
+                labelStreamHost: 'اسم الشخص / المذيع *',
+                labelStreamRole: 'الصفة أو الرتبة',
+                labelStreamTitle: 'عنوان البث (اختياري)',
+                submitNewStreamBtn: 'إضافة القناة للبثوث',
+                liveChatHeading: 'التفاعل المباشر',
+                liveChatStatus: 'متصل',
+                liveChatPlaceholder: 'اكتب رسالة للبث...',
+                liveListHeading: 'الأشخاص المباشرون الآن',
+                authModalTitle: 'تسجيل الدخول / إنشاء حساب',
+                authTabLogin: 'تسجيل الدخول',
+                authTabRegister: 'إنشاء حساب جديد',
+                adminCenterBadge: 'مركز التحكم المستقل • الإدارة والمالك',
+                adminCenterTitle: 'لوحة إدارة بوابة وزارة العدل (DOJ)',
+                adminCenterBack: 'العودة إلى الموقع الرئيسي',
+                adminTabPending: 'طلبات التفعيل المعلّقة',
+                adminTabAccounts: 'إدارة الحسابات',
+                adminTabRanks: 'الرتب وتوزيع الصلاحيات',
+                adminTabContent: 'البطاقات والأقسام والتقديمات',
+                adminTabMaintenance: 'الصيانة والقيادة',
+                adminTabLogs: 'سجل اللوقات',
+                footerText: 'بوابة وزارة العدل (DOJ) — معاينة مباشرة للنظام والرقابة والصلاحيات'
+            },
+            en: {
+                docTitle: 'Department of Justice (DOJ) Portal — Judicial & Oversight Platform',
+                brandTitle: 'MTRP Department of Justice — DOJ',
+                brandSubtitle: 'Judicial Preview & Oversight Portal',
+                maintenanceHeaderTag: 'Maintenance Active',
+                headerLogin: 'Login',
+                headerLogout: 'Logout',
+                dojApplyNav: 'Apply to DOJ',
+                adminGear: 'Admin',
+                sidebarMenuBtn: 'Menu',
+                sidebarTitle: 'Quick Navigation',
+                sidebarSubtitle: 'Department of Justice (DOJ)',
+                sidebarLogin: 'Login',
+                sidebarRegister: 'Create Account',
+                sidebarLogout: 'Logout',
+                navHome: 'Home',
+                navCourts: 'Courts & Hearings',
+                navLive: 'Live Broadcasts',
+                navApply: 'Apply to DOJ',
+                navAdminCenter: 'Admin & Owner Control Center',
+                heroDispatchLine: 'Judicial sessions, rulings & statutory oversight active',
+                heroTitleAccent: 'Ministry of Justice',
+                heroTitleMain: 'Department of Justice',
+                heroSubtitle: 'A comprehensive justice platform serving citizens and DOJ members — exploring rights, regulations, services, and judicial rules.',
+                heroActionBtn: 'Home',
+                leadershipTag: 'DOJ High Command',
+                welcomeHeading: 'Welcome to the Department of Justice (DOJ) Portal',
+                traineeBtn: 'Apply for Trainee Lawyer',
+                recOpen: 'Applications Status: Open Now',
+                recClosed: 'Applications Status: Closed',
+                circularText: 'Oversight Circular: Please adhere to statutory procedures and record all updates in the reference log.',
+                lawTag: 'Charter & Judicial Regulations',
+                lawHeading: 'Law & Statutory Clauses',
+                lawDesc: 'Full clauses are displayed in a dedicated standalone view — click the button to open all clauses.',
+                openClausesBtn: 'Open Full Clauses Page',
+                citizenRightsTitle: 'Citizen Rights',
+                citizenRights: [
+                    'Right to fair litigation and presumption of innocence until proven guilty by a judicial ruling.',
+                    'Right to know reasons for summons or charges and review lawful procedures.',
+                    'Right to retain legal counsel across all investigation and trial stages.',
+                    'Right to submit grievances and objections within prescribed legal timeframes.'
+                ],
+                judgesRightsTitle: 'Judges Rights',
+                judgesRights: [
+                    'Full judicial independence in issuing rulings and decisions without interference or pressure.',
+                    'Statutory and institutional protection while performing judicial duties and resolving disputes.',
+                    'Full authority to manage hearings, maintain order, and evaluate evidence under the law.',
+                    'Clear administrative and oversight powers aligned with the DOJ chain of command.'
+                ],
+                lawyersRightsTitle: 'Lawyers Rights',
+                lawyersRights: [
+                    'Right to plead and legally represent clients before competent authorities.',
+                    'Right to inspect permitted case files and records to prepare defense.',
+                    'Mutual respect in hearings and freedom to submit pleadings and briefs lawfully.',
+                    'Confidentiality of communications and information exchanged with clients.'
+                ],
+                clausesTag: 'Full Statutory Clauses Page',
+                clausesHeading: 'All Legal & Judicial Clauses',
+                backHomeBtn: 'Back to Home',
+                clausesList: [
+                    { title: 'Clause 1: Rule of Law', body: 'All individuals are subject to the law and approved judicial procedures without exception, and decisions rely on lawful evidence.' },
+                    { title: 'Clause 2: Integrity & Impartiality', body: 'Conflicts of interest or external influence on investigations or hearings are prohibited, with full transparency and objectivity.' },
+                    { title: 'Clause 3: Procedural Compliance', body: 'Orders, summonses, and memoranda are documented through official DOJ channels and retained in reference logs for oversight.' },
+                    { title: 'Clause 4: Right to Defense & Justice', body: 'The judicial system guarantees legal defense at every stage, and no person is convicted or punished without valid legal proof.' },
+                    { title: 'Clause 5: Confidentiality & Discipline', body: 'Sensitive records and hearing minutes remain confidential, and unauthorized disclosure prior to formal decision is prohibited.' },
+                    { title: 'Clause 6: Grievance & Appeal', body: 'Concerned parties may submit objections, grievances, or appeals in accordance with applicable rules and deadlines.' }
+                ],
+                traineeModalBadge: 'Bar Association • Presidency of the Justice Department',
+                traineeModalTitle: 'The Presidency of the Justice Department, represented by the Bar Association, announces applications for Trainee Lawyer',
+                traineeModalConditionsHeading: 'Please read the following conditions before filling out the form:',
+                traineeModalConditions: [
+                    'The applicant must be at least 18 years old',
+                    'Only one application is permitted',
+                    'Write the in-server character name in English using a realistic first and last name, such as: <span class="font-mono text-amber-300">Abdulrahman Al-Qahtani</span>',
+                    'Fill out all data accurately and verify its correctness before submitting; the Bar Association is not responsible for incorrect information',
+                    'Submitting the application constitutes commitment to final interview schedules',
+                    'In-server character data must match the information provided in the application',
+                    'The character record must be free of crimes'
+                ],
+                traineeModalApplyLink: 'Go to Application Form',
+                traineeModalClose: 'Close',
+                dojAppPageBadge: 'Recruitment & Joining Portal • Department of Justice (DOJ)',
+                dojAppPageTitle: 'Apply to Department of Justice',
+                dojAppPageSubtitle: 'Please read the following terms and conditions carefully before filling out the official application form.',
+                dojAppClosedMsg: 'There are currently no applications available. Thank you for your interest.',
+                dojAppAnnouncement: 'The Presidency of the Justice Department, represented by the Bar Association, announces the opening of applications as a Trainee Lawyer',
+                dojAppTermsHeading: 'Terms & Conditions:',
+                dojAppAgreeLabel: 'I acknowledge that I have read all terms and conditions and agree to abide by them.',
+                dojAppFormLink: 'Go to Application Form',
+                backToHomeShort: 'Back to Home',
+                livePageTag: 'People Broadcasting Live Now',
+                livePageTitle: 'Live Broadcasts Room (Live)',
+                livePageSubtitle: 'Watch people streaming live right now and follow live chat.',
+                toggleAddStreamBtn: 'Start New Live',
+                addStreamFormTitle: 'Launch a New Live Stream',
+                labelStreamHost: 'Person / Broadcaster Name',
+                labelStreamRole: 'Role or Title',
+                labelStreamTitle: 'Live Stream Title',
+                submitNewStreamBtn: 'Go Live Now',
+                liveChatHeading: 'Live Chat',
+                liveChatStatus: 'Connected',
+                liveChatPlaceholder: 'Write a message to the stream...',
+                liveListHeading: 'People Live Now',
+                authModalTitle: 'Login / Create Account',
+                authTabLogin: 'Login',
+                authTabRegister: 'Create Account',
+                adminCenterBadge: 'Independent Control Center • Admin & Owner',
+                adminCenterTitle: 'Department of Justice (DOJ) Admin Panel',
+                adminCenterBack: 'Back to Main Site',
+                adminTabPending: 'Pending Approvals',
+                adminTabAccounts: 'Manage Accounts',
+                adminTabRanks: 'Ranks & Permissions',
+                adminTabContent: 'Cards, Sections & Applications',
+                adminTabMaintenance: 'Maintenance & Leadership',
+                adminTabLogs: 'Audit Logs',
+                footerText: 'Department of Justice (DOJ) Portal — Live System, Oversight & Permissions'
+            }
+        };
+
+        function setElText(sel, text) {
+            const el = document.querySelector(sel);
+            if (el) el.textContent = text;
+        }
+
+        function applyLanguageUI() {
+            const lang = state.lang === 'en' ? 'en' : 'ar';
+            const isEn = lang === 'en';
+            const d = SITE_I18N[lang];
+
+            document.documentElement.lang = lang;
+            document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+            document.title = d.docTitle;
+
+            // تحديث حالة زري عربي / EN
+            const btnAr = document.getElementById('langBtnAr');
+            const btnEn = document.getElementById('langBtnEn');
+            if (btnAr) {
+                btnAr.className = !isEn
+                    ? 'px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition'
+                    : 'px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
+            }
+            if (btnEn) {
+                btnEn.className = isEn
+                    ? 'px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition'
+                    : 'px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
+            }
+
+            // الشريط العلوي
+            setElText('header .text-sm.sm\\:text-base.font-black', d.brandTitle);
+            setElText('header .text-\\[11px\\].text-amber-400', d.brandSubtitle);
+            setElText('#maintenanceHeaderTag', d.maintenanceHeaderTag);
+            setElText('#headerLogoutLabel', d.headerLogout);
+            setElText('#dojApplyNavBtnLabel', d.dojApplyNav);
+            setElText('#adminGearLabel', d.adminGear);
+            setElText('#sidebarMenuBtnLabel', d.sidebarMenuBtn);
+
+            // الشريط الجانبي
+            setElText('#sidebarTitleText', d.sidebarTitle);
+            setElText('#sidebarSubtitleText', d.sidebarSubtitle);
+            setElText('#sidebarLoginBtn', d.sidebarLogin);
+            setElText('#sidebarRegisterBtn', d.sidebarRegister);
+            setElText('#sidebarLogoutBtn', d.sidebarLogout);
+            setElText('.nav-item-home-label', d.navHome);
+            const sbNavBtns = document.querySelectorAll('#rightSidebar .space-y-2 button span span');
+            if (sbNavBtns[1]) sbNavBtns[1].textContent = d.navCourts;
+            if (sbNavBtns[2]) sbNavBtns[2].textContent = d.navLive;
+            if (sbNavBtns[3]) sbNavBtns[3].textContent = d.navApply;
+            if (sbNavBtns[4]) sbNavBtns[4].textContent = d.navAdminCenter;
+
+            // نافذة تسجيل الدخول والتسجيل
+            setElText('#authModalTitle', d.authModalTitle);
+            setElText('#authTabLoginBtn', d.authTabLogin);
+            setElText('#authTabRegisterBtn', d.authTabRegister);
+
+            // الواجهة الرئيسية (Hero + Leadership)
+            setElText('#heroDispatchLine', d.heroDispatchLine);
+            const heroTitleEl = document.getElementById('heroMainTitle');
+            if (heroTitleEl) {
+                heroTitleEl.innerHTML = `<span class="text-amber-400 block">${d.heroTitleAccent}</span><span class="text-white block mt-1">${d.heroTitleMain}</span>`;
+            }
+            setElText('#heroSubtitle', d.heroSubtitle);
+            setElText('#heroActionBtnLabel', d.heroActionBtn);
+
+            const bannerSpan = document.querySelector('#leadershipBanner span.rounded-full');
+            if (bannerSpan) bannerSpan.innerHTML = `<i class="fa-solid fa-scale-balanced"></i> ${d.leadershipTag}`;
+            setElText('#leadershipBanner h1', d.welcomeHeading);
+            setElText('#traineeLawyerBtnLabel', d.traineeBtn);
+            setElText('#recruitmentStatusLabel', state.dojApplicationOpen ? d.recOpen : d.recClosed);
+            setElText('#dojCircularText', d.circularText);
+
+            // القانون والحقوق والبنود
+            setElText('#lawAndRightsSection .text-xs.font-extrabold.text-amber-400', d.lawTag);
+            setElText('#lawAndRightsSection h2', d.lawHeading);
+            setElText('#lawAndRightsSection p.text-xs.text-slate-400', d.lawDesc);
+            const openClausesSpan = document.querySelector('#lawAndRightsSection button[onclick="openClausesModal()"] span');
+            if (openClausesSpan) openClausesSpan.textContent = d.openClausesBtn;
+
+            const rightsCards = document.querySelectorAll('#lawAndRightsSection .grid.md\\:grid-cols-3 > div');
+            const rightsGroups = [
+                { title: d.citizenRightsTitle, items: d.citizenRights },
+                { title: d.judgesRightsTitle, items: d.judgesRights },
+                { title: d.lawyersRightsTitle, items: d.lawyersRights }
+            ];
+            rightsCards.forEach((card, idx) => {
+                const grp = rightsGroups[idx];
+                if (!grp) return;
+                const tSpan = card.querySelector('div.font-black.text-base span');
+                if (tSpan) tSpan.textContent = grp.title;
+                const ul = card.querySelector('ul');
+                if (ul) {
+                    ul.className = `space-y-2 text-xs text-slate-300 leading-relaxed list-disc ${isEn ? 'pl-4' : 'pr-4'}`;
+                    ul.innerHTML = grp.items.map(t => `<li>${t}</li>`).join('');
+                }
+            });
+
+            // نافذة البنود الكاملة
+            setElText('#clausesStandaloneModal span.text-xs.font-extrabold.text-amber-400', d.clausesTag);
+            setElText('#clausesStandaloneModal h2', d.clausesHeading);
+            setElText('#clausesStandaloneModal button.bg-amber-500', d.backHomeBtn);
+            const clausesGrid = document.querySelector('#clausesStandaloneModal .grid');
+            if (clausesGrid) {
+                clausesGrid.innerHTML = d.clausesList.map(c => `
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-black text-amber-400 text-sm">${c.title}</div>
+                        <p class="text-slate-300 leading-relaxed">${c.body}</p>
+                    </div>
+                `).join('');
+            }
+
+            // نافذة محامي متدرب
+            const traineeBadgeEl = document.getElementById('traineeModalBadge');
+            if (traineeBadgeEl) traineeBadgeEl.innerHTML = `<i class="fa-solid fa-briefcase"></i> ${d.traineeModalBadge}`;
+            setElText('#traineeModalTitle', d.traineeModalTitle);
+            const traineeCondHead = document.querySelector('#traineeModalConditionsHeading span');
+            if (traineeCondHead) traineeCondHead.textContent = d.traineeModalConditionsHeading;
+            const traineeList = document.getElementById('traineeModalConditionsList');
+            if (traineeList) {
+                traineeList.innerHTML = d.traineeModalConditions.map(cond => `
+                    <li class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-1 shrink-0"></i>
+                        <span>${cond}</span>
+                    </li>
+                `).join('');
+            }
+            setElText('#traineeModalApplyLinkLabel', d.traineeModalApplyLink);
+            setElText('#traineeModalCloseBtn', d.traineeModalClose);
+
+            // صفحة التقديم على وزارة العدل
+            setElText('#dojAppPageBadge span', d.dojAppPageBadge);
+            setElText('#dojAppPageTitle', d.dojAppPageTitle);
+            setElText('#dojAppPageSubtitle', d.dojAppPageSubtitle);
+            setElText('#dojAppClosedMessageText', d.dojAppClosedMsg);
+            setElText('#dojAppAnnouncementText', d.dojAppAnnouncement);
+            setElText('#dojAppTermsHeading span', d.dojAppTermsHeading);
+            setElText('#dojAppAgreeLabel', d.dojAppAgreeLabel);
+            setElText('#dojAppFormLinkLabel', d.dojAppFormLink);
+            setElText('#backFromDojAppBtnLabel', d.backToHomeShort);
+
+            // صفحة البثوث المباشرة
+            setElText('#livePageTag', d.livePageTag);
+            setElText('#livePageTitle', d.livePageTitle);
+            setElText('#livePageSubtitle', d.livePageSubtitle);
+            setElText('#toggleAddStreamBtnLabel', d.toggleAddStreamBtn);
+            setElText('#backFromLiveBtnLabel', d.backToHomeShort);
+            setElText('#addStreamFormTitle span', d.addStreamFormTitle);
+            setElText('#labelStreamHost', d.labelStreamHost);
+            setElText('#labelStreamRole', d.labelStreamRole);
+            setElText('#labelStreamTitle', d.labelStreamTitle);
+            setElText('#submitNewStreamBtnLabel', d.submitNewStreamBtn);
+            setElText('#liveChatHeading span', d.liveChatHeading);
+            setElText('#liveChatStatus', d.liveChatStatus);
+            const chatIn = document.getElementById('liveChatInput');
+            if (chatIn) chatIn.placeholder = d.liveChatPlaceholder;
+            setElText('#liveListHeading span', d.liveListHeading);
+
+            // مركز التحكم المستقل
+            setElText('#adminControlCenterPage .inline-flex span', d.adminCenterBadge);
+            setElText('#adminControlCenterPage h1', d.adminCenterTitle);
+            setElText('#adminControlCenterPage button[onclick*="navigateToPage(\'home\')"] span', d.adminCenterBack);
+            const adminTabsMap = {
+                pending: d.adminTabPending,
+                accounts: d.adminTabAccounts,
+                ranks: d.adminTabRanks,
+                content: d.adminTabContent,
+                maintenance: d.adminTabMaintenance,
+                logs: d.adminTabLogs
+            };
+            Object.entries(adminTabsMap).forEach(([tabKey, label]) => {
+                const span = document.querySelector(`.admin-tab-btn[data-admin-tab="${tabKey}"] > span:first-of-type`);
+                if (span) span.textContent = label;
+            });
+
+            // عكس اتجاه أسهم الرجوع في الإنجليزية
+            document.querySelectorAll('#backFromDojAppBtn i, #backFromLiveBtn i').forEach(ic => {
+                ic.className = isEn ? 'fa-solid fa-arrow-left' : 'fa-solid fa-arrow-right';
+            });
+
+            setElText('#footerPrimaryText', d.footerText);
+        }
+
+        function setLanguage(lang) {
+            state.lang = lang === 'en' ? 'en' : 'ar';
+            try { localStorage.setItem(LANG_STORAGE_KEY, state.lang); } catch (_) {}
+            renderAllUI();
+        }
+
+        function toggleLanguage() {
+            setLanguage(state.lang === 'ar' ? 'en' : 'ar');
+        }
+
         function toggleSidebar(forceOpen) {
             const sidebarEl = document.getElementById('rightSidebar');
             const backdropEl = document.getElementById('sidebarBackdrop');
@@ -3269,15 +3913,6 @@
             if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
         }
 
-        function toggleLanguage() {
-            state.lang = state.lang === 'ar' ? 'en' : 'ar';
-            const isEn = state.lang === 'en';
-            document.documentElement.lang = state.lang;
-            document.documentElement.dir = isEn ? 'ltr' : 'rtl';
-            document.getElementById('langSwitchLabel').textContent = isEn ? 'العربية' : 'English';
-            renderAllUI();
-        }
-
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeAuthModal();
@@ -3290,6 +3925,10 @@
         });
 
         // تشغيل أولي
+        try {
+            const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+            if (savedLang === 'en' || savedLang === 'ar') state.lang = savedLang;
+        } catch (_) {}
         loadStateFromLocalStorage();
         validateCurrentSession();
         renderAllUI();
