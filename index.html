@@ -1362,7 +1362,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const MANUAL_FIREBASE_CONFIG = {
             apiKey: "AIzaSyC8It60ra1_yCc_Im7FCQWoDTLowb0-gK0",
@@ -1405,7 +1405,7 @@
 
         window.syncStateToCloud = async function () {
             saveStateToLocalStorage();
-            if (!db || !currentUser || isApplyingRemoteUpdate) return;
+            if (!db || isApplyingRemoteUpdate) return;
             try {
                 const portalDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'portal_state', PORTAL_DOC_ID);
                 const payload = {
@@ -1429,8 +1429,30 @@
                     updatedAt: Date.now()
                 };
                 await setDoc(portalDocRef, payload, { merge: true });
+                updateCloudStatusUI('connected', 'متصل بقاعدة بيانات Firebase (مزامنة فورية مفعّلة)');
             } catch (err) {
                 console.error('Firestore save error:', err);
+                const code = err && err.code ? ` (${err.code})` : '';
+                updateCloudStatusUI('error', `تعذر الحفظ في Firebase${code} — تحقق من قواعد Firestore Rules`);
+            }
+        };
+
+        window.refreshStateFromCloud = async function () {
+            if (!db) return false;
+            try {
+                const portalDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'portal_state', PORTAL_DOC_ID);
+                const snap = await getDoc(portalDocRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data.accountsJson) state.accounts = JSON.parse(data.accountsJson);
+                    if (data.ranksJson) state.ranks = JSON.parse(data.ranksJson);
+                    if (data.notificationsJson) state.notifications = JSON.parse(data.notificationsJson);
+                    saveStateToLocalStorage();
+                }
+                return true;
+            } catch (err) {
+                console.error('Firestore refresh error:', err);
+                return false;
             }
         };
 
@@ -1444,19 +1466,22 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                if (initialAuthToken) {
-                    const cred = await signInWithCustomToken(auth, initialAuthToken);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
+                // محاولة تسجيل دخول مجهول (بدون إيقاف الاتصال بـ Firestore في حال كان Anonymous غير مفعّل)
+                try {
+                    if (initialAuthToken) {
+                        const cred = await signInWithCustomToken(auth, initialAuthToken);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                } catch (authErr) {
+                    console.warn('Firebase Auth anonymous sign-in skipped:', authErr?.code || authErr);
                 }
-                if (!currentUser) return;
-
-                updateCloudStatusUI('connected', 'متصل بقاعدة بيانات Firebase (مزامنة فورية مفعّلة)');
 
                 const portalDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'portal_state', PORTAL_DOC_ID);
                 onSnapshot(portalDocRef, (snap) => {
+                    updateCloudStatusUI('connected', 'متصل بقاعدة بيانات Firebase (مزامنة فورية مفعّلة)');
                     if (!snap.exists()) {
                         window.syncStateToCloud();
                         return;
@@ -1931,6 +1956,11 @@
             if (password !== passwordConfirm) {
                 showAuthFeedback('error', 'كلمتا المرور غير متطابقتين.');
                 return;
+            }
+
+            // جلب أحدث الحسابات من Firebase قبل التسجيل لمنع تضارب المالك
+            if (typeof window.refreshStateFromCloud === 'function') {
+                await window.refreshStateFromCloud();
             }
 
             const lowerUser = username.toLowerCase();
@@ -3645,6 +3675,12 @@
             renderOnlineLawyersAndDuty();
             renderServiceCardsOnHome();
             renderHomeLogsSection();
+
+            const isFirstUserNow = state.accounts.length === 0;
+            const firstNoticeEl = document.getElementById('firstOwnerSetupNotice');
+            const pendingInfoEl = document.getElementById('pendingApprovalInfoNotice');
+            if (firstNoticeEl) firstNoticeEl.classList.toggle('hidden', !isFirstUserNow);
+            if (pendingInfoEl) pendingInfoEl.classList.toggle('hidden', isFirstUserNow);
 
             if (state.activePage === 'admin') renderAdminControlCenter();
             if (state.activePage === 'courts') renderCourtsSessionsPage();
