@@ -191,6 +191,28 @@
                     <i class="fa-solid fa-bars"></i>
                     <span class="hidden md:inline" id="sidebarMenuBtnLabel">القائمة</span>
                 </button>
+
+                <!-- زر جرس الإشعارات (أعلى يسار الشريط) -->
+                <div id="notificationBellWrapper" class="relative">
+                    <button type="button" id="notificationBellBtn" onclick="toggleNotificationDropdown(event)" class="relative w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-amber-300 flex items-center justify-center transition" title="الإشعارات">
+                        <i class="fa-solid fa-bell text-sm"></i>
+                        <span id="notificationUnreadBadge" class="hidden -top-1.5 -left-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center border border-slate-950">0</span>
+                    </button>
+
+                    <!-- قائمة الإشعارات المنسدلة -->
+                    <div id="notificationDropdown" class="hidden absolute left-0 mt-2 w-80 sm:w-96 max-w-[90vw] rounded-2xl bg-[#11192e] border border-amber-400/35 shadow-2xl z-50 overflow-hidden">
+                        <div class="p-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-950/70">
+                            <span id="notifPanelTitle" class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bell"></i>
+                                <span>الإشعارات</span>
+                            </span>
+                            <button type="button" id="notifMarkAllReadBtn" onclick="markAllNotificationsRead()" class="text-[11px] font-bold text-sky-300 hover:text-sky-200 transition">
+                                تحديد الكل كمقروء
+                            </button>
+                        </div>
+                        <div id="notificationDropdownList" class="max-h-80 overflow-y-auto divide-y divide-slate-800/80 text-xs"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -1360,8 +1382,8 @@
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'doj-portal-default';
         const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
-        // مستند جديد نظيف لتصفير كل الصلاحيات القديمة والبدء من الصفر (أول مسجّل هو المالك)
-        const PORTAL_DOC_ID = 'main_v2_fresh';
+        // مستند جديد نظيف لتصفير كل الحسابات والصلاحيات والبدء من الصفر (أول مسجّل هو المالك)
+        const PORTAL_DOC_ID = 'main_v3_clean';
 
         let db = null;
         let auth = null;
@@ -1403,6 +1425,7 @@
                     courtSessionsJson: JSON.stringify(state.courtSessions || []),
                     liveStreamsJson: JSON.stringify(state.liveStreams || []),
                     onlineLawyersJson: JSON.stringify(state.onlineLawyers || []),
+                    notificationsJson: JSON.stringify(state.notifications || []),
                     updatedAt: Date.now()
                 };
                 await setDoc(portalDocRef, payload, { merge: true });
@@ -1457,6 +1480,7 @@
                         if (data.courtSessionsJson) state.courtSessions = JSON.parse(data.courtSessionsJson);
                         if (data.liveStreamsJson) state.liveStreams = JSON.parse(data.liveStreamsJson);
                         if (data.onlineLawyersJson) state.onlineLawyers = JSON.parse(data.onlineLawyersJson);
+                        if (data.notificationsJson) state.notifications = JSON.parse(data.notificationsJson);
 
                         validateCurrentSession();
                         saveStateToLocalStorage();
@@ -1483,8 +1507,8 @@
         // =========================================================================
         // 1. الثوابت والأمان والتشفير (SHA-256 + Salt + XSS Protection)
         // =========================================================================
-        const LOCAL_STATE_KEY = 'doj_portal_state_v2_fresh';
-        const SESSION_STORAGE_KEY = 'doj_portal_session_v2';
+        const LOCAL_STATE_KEY = 'doj_portal_state_v3_clean';
+        const SESSION_STORAGE_KEY = 'doj_portal_session_v3';
 
         function escapeHtml(value) {
             return String(value ?? '')
@@ -1682,6 +1706,7 @@
             courtSessions: [],
             selectedStreamId: null,
             liveStreams: [],
+            notifications: [],
             permissionLogs: [],
             accessRecruitmentLogs: []
         };
@@ -1724,6 +1749,7 @@
                     onlineLawyers: state.onlineLawyers,
                     courtSessions: state.courtSessions,
                     liveStreams: state.liveStreams,
+                    notifications: state.notifications,
                     permissionLogs: state.permissionLogs,
                     accessRecruitmentLogs: state.accessRecruitmentLogs
                 };
@@ -1957,6 +1983,12 @@
                 if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
             } else {
                 addAuditLog('طلب تسجيل جديد', `تسجيل حساب جديد (@${username}) — بانتظار قبول الإدارة (Discord: ${discordId} • Citizen: ${citizenId})`);
+                pushNotification({
+                    type: 'account_pending',
+                    targetId: newAccount.id,
+                    title: 'طلب تسجيل حساب جديد',
+                    body: `قام @${username} بإنشاء حساب بانتظار الاعتماد (Citizen: ${citizenId})`
+                });
                 document.getElementById('registerForm').reset();
                 showAuthFeedback('warning', 'تم إنشاء حسابك بنجاح! الحساب معطّل حالياً لحين مراجعته وقبوله من المالك أو الأدمن.');
                 renderAllUI();
@@ -2140,7 +2172,7 @@
 
             const assignableRanks = state.ranks.filter(r => !r.isOwnerRank);
             box.innerHTML = pending.map(acc => `
-                <div class="p-4 rounded-2xl bg-slate-950/90 border border-amber-400/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div id="pendingCard_${escapeHtml(acc.id)}" class="p-4 rounded-2xl bg-slate-950/90 border border-amber-400/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition">
                     <div class="space-y-1">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-sm font-black text-white">@${escapeHtml(acc.username)}</span>
@@ -3064,7 +3096,15 @@
             toggleAddStreamForm(false);
 
             addAuditLog('قنوات البث المباشر', `إضافة قناة ${PLATFORM_META[platform]?.label || platform}: ${host} (${parsed.handle})`, host);
-            renderLiveStreamsPage();
+            if (isLive) {
+                pushNotification({
+                    type: 'live_started',
+                    targetId: newStream.id,
+                    title: 'بث مباشر جديد الآن',
+                    body: `${host} بدأ البث على ${PLATFORM_META[platform]?.label || platform} — ${title}`
+                });
+            }
+            renderAllUI();
             if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
         }
 
@@ -3075,7 +3115,15 @@
             if (!stream) return;
             stream.isLive = !stream.isLive;
             addAuditLog('قنوات البث المباشر', `تغيير حالة قناة ${stream.host} إلى ${stream.isLive ? 'مباشر (LIVE)' : 'أوفلاين'}`);
-            renderLiveStreamsPage();
+            if (stream.isLive) {
+                pushNotification({
+                    type: 'live_started',
+                    targetId: stream.id,
+                    title: 'بث مباشر الآن',
+                    body: `${stream.host} بدأ البث على ${PLATFORM_META[stream.platform]?.label || stream.platform}`
+                });
+            }
+            renderAllUI();
             if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
         }
 
@@ -3431,11 +3479,167 @@
             }
         }
 
+        // =========================================================================
+        // 7.5 نظام جرس الإشعارات (الحسابات الجديدة المعلّقة + البثوث المباشرة)
+        // =========================================================================
+        const READ_NOTIFS_STORAGE_KEY = 'doj_portal_read_notifs_v3';
+
+        function getReadNotifIds() {
+            try {
+                const raw = localStorage.getItem(READ_NOTIFS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveReadNotifIds(ids) {
+            try {
+                localStorage.setItem(READ_NOTIFS_STORAGE_KEY, JSON.stringify(ids.slice(-200)));
+            } catch (_) {}
+        }
+
+        function pushNotification({ type, targetId, title, body }) {
+            if (!Array.isArray(state.notifications)) state.notifications = [];
+            state.notifications.unshift({
+                id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                type,
+                targetId,
+                title,
+                body,
+                time: getCurrentTimeLabel(),
+                createdAt: Date.now()
+            });
+            if (state.notifications.length > 50) {
+                state.notifications = state.notifications.slice(0, 50);
+            }
+        }
+
+        function getVisibleNotifications() {
+            const canApprove = isCurrentUserOwner() || hasPermission('accounts.approve');
+            return (state.notifications || []).filter(n => {
+                if (n.type === 'account_pending') return canApprove;
+                return true;
+            });
+        }
+
+        function renderNotificationsUI() {
+            const isEn = state.lang === 'en';
+            const visible = getVisibleNotifications();
+            const readIds = new Set(getReadNotifIds());
+            const unreadCount = visible.filter(n => !readIds.has(n.id)).length;
+
+            const badge = document.getElementById('notificationUnreadBadge');
+            if (badge) {
+                badge.classList.toggle('hidden', unreadCount === 0);
+                badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+            }
+
+            const dropdown = document.getElementById('notificationDropdown');
+            if (dropdown) {
+                dropdown.classList.toggle('left-0', !isEn);
+                dropdown.classList.toggle('right-0', isEn);
+            }
+
+            const titleSpan = document.querySelector('#notifPanelTitle span');
+            if (titleSpan) titleSpan.textContent = isEn ? 'Notifications' : 'الإشعارات';
+            const markAllBtn = document.getElementById('notifMarkAllReadBtn');
+            if (markAllBtn) markAllBtn.textContent = isEn ? 'Mark all read' : 'تحديد الكل كمقروء';
+
+            const listEl = document.getElementById('notificationDropdownList');
+            if (!listEl) return;
+
+            if (!visible.length) {
+                listEl.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">${isEn ? 'No notifications yet.' : 'لا توجد إشعارات حالياً.'}</div>`;
+                return;
+            }
+
+            listEl.innerHTML = visible.map(n => {
+                const isUnread = !readIds.has(n.id);
+                const isPendingAcc = n.type === 'account_pending';
+                const iconHtml = isPendingAcc
+                    ? '<div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-user-clock text-xs"></i></div>'
+                    : '<div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-tower-broadcast text-xs"></i></div>';
+
+                return `
+                    <button type="button" onclick="handleNotificationClick('${escapeHtml(n.id)}')" class="w-full text-right p-3.5 hover:bg-slate-900/90 transition flex items-start gap-3 ${isUnread ? 'bg-amber-500/5' : ''}">
+                        ${iconHtml}
+                        <div class="flex-1 min-w-0 space-y-0.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-black text-white truncate">${escapeHtml(n.title)}</span>
+                                <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(n.time || '')}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(n.body)}</p>
+                            <div class="text-[10px] font-bold ${isPendingAcc ? 'text-amber-300' : 'text-rose-300'} pt-0.5">
+                                ${isPendingAcc ? (isEn ? 'Click to review & approve →' : 'اضغط للانتقال واعتماد الحساب ←') : (isEn ? 'Click to watch live →' : 'اضغط لمشاهدة البث المباشر ←')}
+                            </div>
+                        </div>
+                        ${isUnread ? '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0 mt-1.5"></span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleNotificationDropdown(event) {
+            if (event) event.stopPropagation();
+            const dropdown = document.getElementById('notificationDropdown');
+            if (!dropdown) return;
+            const willOpen = dropdown.classList.contains('hidden');
+            dropdown.classList.toggle('hidden', !willOpen);
+            if (willOpen) renderNotificationsUI();
+        }
+
+        function closeNotificationDropdown() {
+            const dropdown = document.getElementById('notificationDropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        function markAllNotificationsRead() {
+            const readIds = new Set(getReadNotifIds());
+            getVisibleNotifications().forEach(n => readIds.add(n.id));
+            saveReadNotifIds(Array.from(readIds));
+            renderNotificationsUI();
+        }
+
+        function handleNotificationClick(notifId) {
+            const notif = (state.notifications || []).find(n => n.id === notifId);
+            if (!notif) return;
+
+            const readIds = new Set(getReadNotifIds());
+            readIds.add(notif.id);
+            saveReadNotifIds(Array.from(readIds));
+            closeNotificationDropdown();
+            renderNotificationsUI();
+
+            if (notif.type === 'account_pending') {
+                if (!canAccessAdminCenter()) return;
+                openAdminControlCenter('pending');
+                setTimeout(() => {
+                    const card = document.getElementById(`pendingCard_${notif.targetId}`);
+                    if (card) {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        card.classList.add('ring-2', 'ring-amber-400');
+                        setTimeout(() => card.classList.remove('ring-2', 'ring-amber-400'), 2800);
+                    }
+                }, 120);
+            } else if (notif.type === 'live_started') {
+                openLiveStreamsPage(notif.targetId);
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('notificationBellWrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeNotificationDropdown();
+            }
+        });
+
         function renderAllUI() {
             document.getElementById('displayPresidentName').textContent = state.presidentName;
             document.getElementById('displayDeputyName').textContent = state.deputyName;
 
             renderHeaderAndSidebarAuthUI();
+            renderNotificationsUI();
             renderMaintenanceState();
             renderDojApplicationAvailability();
             renderOnlineLawyersAndDuty();
@@ -3920,6 +4124,7 @@
                 closeClausesModal();
                 closeServiceDetailModal();
                 closeAccountEditModal();
+                closeNotificationDropdown();
                 toggleSidebar(false);
             }
         });
